@@ -192,6 +192,49 @@ body:has(.message-sheet[open]){overflow:hidden}
 .release-go{flex:none;width:100%;margin-top:12px;min-height:48px;border:0;border-radius:12px;background:var(--brand);color:#fff;font:600 16px var(--sans);cursor:pointer}
 .foot{display:flex;flex-direction:column;align-items:center;gap:2px}
 .ver{min-height:44px;padding:6px 10px;border:0;background:transparent;color:var(--ink-soft);font:600 13px var(--sans);text-decoration:underline;cursor:pointer}
+/* GH-20261130-01：员工头像、资质、休假卡、消息生成器 */
+.avatar.has-photo{padding:0;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.role{margin:1px 0 0;font-size:12px;color:var(--ink-soft)}
+.qual{margin-top:6px;font-size:13px;color:var(--ink-soft);line-height:1.45}
+.qual .warn{color:var(--pending);font-weight:600}
+.qual .bad{color:var(--brand);font-weight:600}
+.action.find-action{border-color:var(--brand);color:var(--brand);font-weight:700}
+.leave-slot{margin-top:12px;padding-top:10px;border-top:1px solid var(--rule-soft)}
+.leave-slot-title{margin:0;font-weight:700;font-size:16px;overflow-wrap:anywhere}
+.leave-slot-title.unknown{color:var(--pending)}
+.leave-slot-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:2px;font-size:13px;color:var(--ink-soft)}
+.leave-group{margin-top:8px}
+.leave-when{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;align-items:start}
+.leave-when svg{width:18px;height:18px;color:var(--ink-faint);margin-top:4px}
+.leave-when .lines{display:grid;gap:2px}
+.leave-when .line{font-size:16px;font-weight:600}
+.leave-when .time{font-weight:400;color:var(--ink-soft);margin-left:6px;white-space:nowrap}
+.status-row{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0 28px}
+.pill{display:inline-flex;align-items:center;font-size:12px;font-weight:600;line-height:20px;padding:0 8px;border-radius:999px;background:var(--settled-bg);color:var(--settled)}
+.pill.wait{background:var(--pending-bg);color:var(--pending)}
+.pill.need{background:color-mix(in srgb,var(--brand) 12%,transparent);color:var(--brand)}
+.relief-row{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:8px 0 0 28px;padding:6px 6px 6px 8px;border-radius:12px;background:var(--surface-2)}
+.relief-row>div:first-child{flex:1;min-width:0}
+.coverage-who{display:flex;align-items:center;gap:8px;margin-top:6px}
+.coverage-who .who{font-weight:600;font-size:15px}
+.tone-row{display:flex;gap:3px;padding:3px;background:var(--surface-2);border:1px solid var(--rule);border-radius:11px}
+.tone-row button{flex:1;min-height:40px;border:0;border-radius:9px;background:transparent;color:var(--ink-soft);font:600 14px var(--sans);cursor:pointer}
+.tone-row button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(17,17,17,.14)}
+.tone-row button:disabled{opacity:.4;cursor:default}
+.choice-label{display:grid;gap:3px;flex:1 1 100%;color:var(--ink-soft);font-size:13px}
+textarea.message-preview{width:100%;min-height:118px;border:1px solid var(--rule);color:var(--ink);font:16px/1.45 var(--sans);resize:vertical}
+.message-note{display:flex;align-items:center;gap:8px;margin:0;font-size:12px;color:var(--pending)}
+/* 名字至少留约 9 个字宽，图标放不下就整排换到下一行，不把名字从中间折断 */
+.contact-line{flex-wrap:wrap}
+.contact-line>.identity,.relief-row>.identity{flex:1 1 9.5em}
+.contact-line>.contact-actions,.relief-row>.contact-actions{margin-left:auto}
+.display-name{word-break:normal;overflow-wrap:normal}
+.name-row{justify-content:flex-start;gap:4px}
+.name-row .flag{min-width:36px;min-height:36px;font-size:19px}
+.relief-row{flex-wrap:wrap}
+.relief-row .avatar{background:var(--surface)}
+.message-note button{min-height:32px;padding:0 8px;border:1px solid var(--rule);border-radius:8px;background:var(--surface);color:var(--ink);font:600 12px var(--sans);cursor:pointer}
 </style>
 </head>
 <body>
@@ -295,7 +338,8 @@ function shiftLabel(shift, lang) {
 }
 function placeLine(item, lang) {
   const bits = [];
-  if (item.site && item.site !== '工地待核') bits.push(item.site);
+  // 英文消息给外籍司机看，去掉工地名后面的中文叫法（全角括号）。
+  if (item.site && item.site !== '工地待核') bits.push(lang === 'zh' ? item.site : item.site.replace(/\s*（[^）]*）$/, ''));
   if (item.tc && !String(item.tc).includes('待核')) bits.push(item.tc);
   const shift = shiftLabel(item.shift, lang);
   if (shift) bits.push(shift);
@@ -353,7 +397,8 @@ function applicableScenes(facts) {
   push(detectScene(facts));
   if (facts.kind === 'duty' && facts.date === facts.today) push('arrival');
   if (facts.kind === 'duty' && facts.date > facts.today) push(facts.cover ? 'relief-set' : 'upcoming');
-  if (facts.kind === 'relief-ask') push('relief-ask');
+  if (facts.kind === 'relief-ask') { push('relief-ask'); push('relief-chase'); }
+  if (facts.kind === 'duty' && facts.cover) push('thanks');
   if (facts.kind === 'notice') push('site-notice');
   if (facts.kind === 'leave') {
     if ((facts.dates || []).length) push('leave-before');
@@ -366,81 +411,86 @@ function applicableScenes(facts) {
 function knownSlots(slots) {
   return (slots || []).filter(slot => slot && slot.site && slot.site !== '工地待核');
 }
-function arrivalText(facts, lang) {
-  const slots = facts.slots || [];
-  if (!slots.length) return '';
-  const morning = slots.every(slot => shiftKind(slot.shift) === 'day');
-  const places = slots.length > 1 ? knownSlots(slots).map(slot => placeLine(slot, lang)).filter(Boolean) : [];
-  if (lang === 'zh') {
-    if (places.length) return (morning ? '早上好，到' : '到') + places.join('，以及') + '了吗？';
-    return morning ? '早上好，到工地了吗？' : '到工地了吗？';
+/* 沟通语料：00-系统与规则/whatsapp-desk/沟通语料｜场景表达.json，构建时注入。事实只进占位符，措辞从语料选。 */
+const CORPUS = {"tones":{"casual":{"zh":"日常","en":"Casual"},"warm":{"zh":"亲切客气","en":"Warm"},"urgent":{"zh":"紧急","en":"Urgent"}},"scenes":{"arrival":{"label":"到岗确认","forms":{"morning":{"en":{"casual":["Good morning! Have you reached the site?","Morning! Are you at the site already?"],"warm":["Good morning! Just checking if you've reached the site safely."],"urgent":["Good morning, are you at the site yet? Please let me know once you're there."]},"zh":{"casual":["早上好，到工地了吗？","早上好，到工地了没？"],"warm":["早上好，到工地了吗？路上注意安全。"],"urgent":["早上好，到工地了吗？到了马上回我一下。"]}},"plain":{"en":{"casual":["Hi, have you reached the site?","Hi, are you at the site already?"],"warm":["Hi, just checking if you've reached the site safely."],"urgent":["Hi, are you at the site yet? Please let me know once you're there."]},"zh":{"casual":["到工地了吗？","到工地了没？"],"warm":["到工地了吗？路上注意安全。"],"urgent":["到工地了吗？到了马上回我一下。"]}},"morning_places":{"en":{"casual":["Good morning! Have you reached {where}?"],"warm":["Good morning! Just checking if you've reached {where} safely."],"urgent":["Good morning, are you at {where} yet? Please let me know once you're there."]},"zh":{"casual":["早上好，到{where}了吗？"],"warm":["早上好，到{where}了吗？路上注意安全。"],"urgent":["早上好，到{where}了吗？到了马上回我一下。"]}},"plain_places":{"en":{"casual":["Hi, have you reached {where}?"],"warm":["Hi, just checking if you've reached {where} safely."],"urgent":["Hi, are you at {where} yet? Please let me know once you're there."]},"zh":{"casual":["到{where}了吗？"],"warm":["到{where}了吗？路上注意安全。"],"urgent":["到{where}了吗？到了马上回我一下。"]}}}},"upcoming":{"label":"上班提醒","forms":{"one":{"en":{"casual":["Hi, your shift on {date} is at {where}.","Hi, quick reminder: {date} at {where}."],"warm":["Hi, just a reminder that your shift on {date} is at {where}. Thanks!"],"urgent":["Hi, please note your shift on {date} is at {where}. Please reply once you see this."]},"zh":{"casual":["{date}是{where}。","提醒一下，{date}是{where}。"],"warm":["提醒一下，{date}是{where}，辛苦了。"],"urgent":["请注意，{date}是{where}，看到回我一下。"]}},"many":{"en":{"casual":["Hi, your shifts on {date} are: {where}."],"warm":["Hi, just a reminder of your shifts on {date}: {where}. Thanks!"],"urgent":["Hi, please note your shifts on {date}: {where}. Please reply once you see this."]},"zh":{"casual":["{date}是{where}。"],"warm":["提醒一下，{date}是{where}，辛苦了。"],"urgent":["请注意，{date}是{where}，看到回我一下。"]}}}},"relief-set":{"label":"确认替班安排","forms":{"one":{"en":{"casual":["Hi, your shift on {date} is at {where}. You are covering {covering}.","Hi, you're covering {covering} on {date} at {where}."],"warm":["Hi, thanks for helping out. You're covering {covering} on {date} at {where}."],"urgent":["Hi, please note you're covering {covering} on {date} at {where}. Please reply once you see this."]},"zh":{"casual":["{date}是{where}。替 {covering}。","{date}你替 {covering}，在{where}。"],"warm":["{date}麻烦你替一下 {covering}，在{where}，辛苦了。"],"urgent":["请注意，{date}你替 {covering}，在{where}，看到回我一下。"]}},"many":{"en":{"casual":["Hi, your shifts on {date} are: {where}. You are covering {covering}."],"warm":["Hi, thanks for helping out. On {date} you're covering {covering}: {where}."],"urgent":["Hi, please note on {date} you're covering {covering}: {where}. Please reply once you see this."]},"zh":{"casual":["{date}是{where}。替 {covering}。"],"warm":["{date}麻烦你替一下 {covering}：{where}，辛苦了。"],"urgent":["请注意，{date}你替 {covering}：{where}，看到回我一下。"]}}}},"leave-before":{"label":"请假确认","forms":{"normal":{"en":{"casual":["Hi, just checking if your leave {when} is still the same.","Hi, is your leave {when} still on?"],"warm":["Hi, hope you're doing well. Just checking if your leave {when} is still the same. Thanks!"],"urgent":["Hi, I need to finalise the roster. Is your leave {when} still the same? Please let me know soon."]},"zh":{"casual":["想确认一下，{when}的休假还是这样吗？","{when}的休假没变吧？"],"warm":["想跟你确认一下，{when}的休假还是这样吗？谢谢。"],"urgent":["排班要定了，{when}的休假还是这样吗？麻烦尽快回我。"]}},"pending":{"en":{"casual":["Hi, just checking if the leave {when} is going ahead.","Hi, are you still taking leave {when}?"],"warm":["Hi, hope you're doing well. Just checking if the leave {when} is going ahead. Thanks!"],"urgent":["Hi, I need to finalise the roster. Is the leave {when} going ahead? Please let me know soon."]},"zh":{"casual":["想确认一下，{when}的休假是否照常？","{when}还休吗？"],"warm":["想跟你确认一下，{when}的休假是否照常？谢谢。"],"urgent":["排班要定了，{when}的休假是否照常？麻烦尽快回我。"]}}}},"leave-during":{"label":"休假中问候","forms":{"plain":{"en":{"casual":["Hi, hope everything is going well.","Hi, hope you're having a good break."],"warm":["Hi, hope you and your family are doing well. Take care!"]},"zh":{"casual":["最近还好吗？","休息得怎么样？"],"warm":["最近还好吗？家里都好吧，注意身体。"]}}}},"leave-sick":{"label":"病假关心","forms":{"plain":{"en":{"casual":["Hi, how are you feeling today?"],"warm":["Hi, how are you feeling today? Take good rest and get well soon."]},"zh":{"casual":["今天身体怎么样？"],"warm":["今天身体怎么样？好好休息，早日康复。"]}}}},"leave-return":{"label":"返岗确认","forms":{"plain":{"en":{"casual":["Hi, just checking if you're still returning to work on {date}.","Hi, are you back at work on {date}?"],"warm":["Hi, hope you had a good rest. Just checking if you're still returning to work on {date}. Thanks!"],"urgent":["Hi, I need to confirm the roster. Are you back at work on {date}? Please let me know soon."]},"zh":{"casual":["想确认一下，你还是{date}回来上班吗？","{date}回来上班没问题吧？"],"warm":["休息得还好吧？想确认一下，你还是{date}回来上班吗？"],"urgent":["排班要定了，你{date}回来上班吗？麻烦尽快回我。"]}},"places":{"en":{"casual":["Hi, just checking if you're still returning to work on {date} at {where}."],"warm":["Hi, hope you had a good rest. Just checking if you're still returning to work on {date} at {where}. Thanks!"],"urgent":["Hi, I need to confirm the roster. Are you back on {date} at {where}? Please let me know soon."]},"zh":{"casual":["想确认一下，你还是{date}回来上班吗？{where}。"],"warm":["休息得还好吧？想确认一下，你还是{date}回来上班吗？{where}。"],"urgent":["排班要定了，你{date}回来上班吗？{where}。麻烦尽快回我。"]}}}},"relief-ask":{"label":"找人替班","forms":{"plain":{"en":{"casual":["Hi, are you available to work at {place} on {date}?","Hi, are you free to cover {place} on {date}? Let me know. Thanks!"],"warm":["Hi, just checking if you're free to help cover {place} on {date}. Would really appreciate your help. Thanks!"],"urgent":["Hi, sorry for the short notice. We urgently need someone at {place} on {date}. Are you available? Please let me know as soon as you can. Thanks!"]},"zh":{"casual":["{date} {place}，你方便来吗？","{date} {place}缺个人，你有空吗？"],"warm":["{date} {place}想请你帮忙顶一下，方便吗？辛苦了。"],"urgent":["不好意思临时找你，{date} {place}急需人，你能来吗？麻烦尽快回我，谢谢！"]}}}},"relief-chase":{"label":"催促回复","forms":{"plain":{"en":{"casual":["Hi, just following up on {place} on {date}. Are you able to make it?"],"warm":["Hi, sorry to bother you again. Any update on {place} on {date}? Thanks!"],"urgent":["Hi, I need to sort out {place} on {date} soon. Can you let me know now? Thanks."]},"zh":{"casual":["{date} {place}那个班，你看能来吗？"],"warm":["不好意思再问一下，{date} {place}你方便吗？谢谢。"],"urgent":["{date} {place}这边要尽快定，麻烦现在回我一下，谢谢。"]}}}},"thanks":{"label":"感谢配合","forms":{"plain":{"en":{"casual":["Thanks for covering {place} on {date}!"],"warm":["Thanks a lot for helping out at {place} on {date}. Really appreciate it!"]},"zh":{"casual":["谢谢你{date}来{place}帮忙！"],"warm":["{date}{place}辛苦你了，非常感谢！"]}}}},"site-notice":{"label":"待替班汇总","forms":{"plain":{"en":{"casual":["{date}, still to arrange:\n{list}"],"urgent":["Urgent: {date}, these slots still need someone:\n{list}"]},"zh":{"casual":["{date}还有这些岗位没安排：\n{list}"],"urgent":["急：{date}这些岗位还没人：\n{list}"]}}}}}};
+const TONES = ['casual', 'warm', 'urgent'];
+function sceneTokens(scene, facts, lang) {
+  // 返回 {form, tokens}；缺必需事实返回 null。
+  const zh = lang === 'zh';
+  if (scene === 'arrival') {
+    const slots = facts.slots || [];
+    if (!slots.length) return null;
+    const morning = slots.every(slot => shiftKind(slot.shift) === 'day');
+    const places = slots.length > 1 ? knownSlots(slots).map(slot => placeLine(slot, lang)).filter(Boolean) : [];
+    const form = (morning ? 'morning' : 'plain') + (places.length ? '_places' : '');
+    return {form, tokens:{where:places.join(zh ? '，以及' : '; ')}};
   }
-  if (places.length) return (morning ? 'Good morning! Have you reached ' : 'Hi, have you reached ') + places.join('; ') + '?';
-  return morning ? 'Good morning! Have you reached the site?' : 'Hi, have you reached the site?';
-}
-function dutyText(facts, lang) {
-  const slots = knownSlots(facts.slots);
-  if (!facts.date || !slots.length) return '';
-  const date = formatDate(facts.date, facts.today, lang);
-  const places = slots.map(slot => placeLine(slot, lang)).filter(Boolean);
-  if (!places.length) return '';
-  let text = lang === 'zh' ? date + '是' + places.join('；') + '。'
-    : (places.length === 1 ? 'Hi, your shift on ' + date + ' is at ' + places[0] + '.'
-      : 'Hi, your shifts on ' + date + ' are: ' + places.join('; ') + '.');
-  if (facts.covering && facts.covering !== '人员待核') text += lang === 'zh' ? '替 ' + facts.covering + '。' : ' You are covering ' + facts.covering + '.';
-  return text;
-}
-function leaveBeforeText(facts, lang) {
-  const dates = facts.dates || [];
-  if (!dates.length) return '';
-  let phrase = datePhrase(dates, facts.today, lang);
-  const extra = shiftLabel(facts.part, lang);
-  if (extra) phrase += lang === 'zh' ? '（' + extra + '）' : ' (' + extra + ')';
-  const ranged = phrase.includes(' to ') || phrase.includes('至');
-  if (lang === 'zh') return '想确认一下，' + phrase + (facts.pending ? '的休假是否照常？' : '的休假还是这样吗？');
-  const when = (ranged ? 'from ' : 'on ') + phrase;
-  return facts.pending
-    ? 'Hi, just checking if the leave ' + when + ' is going ahead.'
-    : 'Hi, just checking if your leave ' + when + ' is still the same.';
-}
-function returnText(facts, lang) {
-  if (!facts.returnDate) return '';
-  const date = formatDate(facts.returnDate, facts.today, lang);
-  const places = (facts.returnSlots || []).length > 1 ? knownSlots(facts.returnSlots).map(slot => placeLine(slot, lang)).filter(Boolean) : [];
-  if (lang === 'zh') return '想确认一下，你还是' + date + '回来上班吗？' + (places.length ? places.join('；') + '。' : '');
-  if (!places.length) return "Hi, just checking if you're still returning to work on " + date + '.';
-  return "Hi, just checking if you're still returning to work on " + date + ' at ' + places.join('; ') + '.';
-}
-function reliefAskText(facts, lang) {
-  if (!facts.date || !facts.site || facts.site === '工地待核') return '';
-  const date = formatDate(facts.date, facts.today, lang);
-  let place = facts.site;
-  if (facts.tc && !String(facts.tc).includes('待核')) place += lang === 'zh' ? ' ' + facts.tc : ', ' + facts.tc;
-  const shift = shiftLabel(facts.shift, lang);
-  if (shift) place += lang === 'zh' ? ' ' + shift : ', ' + shift;
-  let text = lang === 'zh' ? date + ' ' + place + '，你方便来吗？' : 'Hi, are you available to work at ' + place + ' on ' + date + '?';
-  const link = mapsLink(facts.navigation);
-  if (link) text += lang === 'zh' ? '\n定位：' + link : '\nLocation: ' + link;
-  return text;
-}
-function noticeText(facts, lang) {
-  if (!facts.date) return '';
-  const lines = [];
-  for (const item of facts.items || []) {
-    const place = placeLine(item, lang);
-    if (!place) continue;
-    let line = place;
-    if (item.who && item.who !== '人员待核') {
-      line += item.pending
-        ? (lang === 'zh' ? '（' + item.who + ' 休假待确认）' : ' (' + item.who + ', leave not confirmed)')
-        : (lang === 'zh' ? '（' + item.who + ' 休假）' : ' (' + item.who + ' on leave)');
+  if (scene === 'upcoming' || scene === 'relief-set') {
+    const slots = knownSlots(facts.slots);
+    if (!facts.date || !slots.length) return null;
+    const places = slots.map(slot => placeLine(slot, lang)).filter(Boolean);
+    if (!places.length) return null;
+    const covering = facts.covering && facts.covering !== '人员待核' ? facts.covering : '';
+    if (scene === 'relief-set' && !covering) return sceneTokens('upcoming', facts, lang);
+    return {scene, form:places.length === 1 ? 'one' : 'many',
+      tokens:{date:formatDate(facts.date, facts.today, lang), where:places.join(zh ? '；' : '; '), covering}};
+  }
+  if (scene === 'leave-before') {
+    const dates = facts.dates || [];
+    if (!dates.length) return null;
+    let phrase = datePhrase(dates, facts.today, lang);
+    const extra = shiftLabel(facts.part, lang);
+    if (extra) phrase += zh ? '（' + extra + '）' : ' (' + extra + ')';
+    const ranged = phrase.includes(' to ') || phrase.includes('至');
+    return {form:facts.pending ? 'pending' : 'normal', tokens:{when:zh ? phrase : (ranged ? 'from ' : 'on ') + phrase}};
+  }
+  if (scene === 'leave-during') return {form:'plain', tokens:{}};
+  if (scene === 'leave-sick') return sickReason(facts.reason) ? {form:'plain', tokens:{}} : null;
+  if (scene === 'leave-return') {
+    if (!facts.returnDate) return null;
+    const places = (facts.returnSlots || []).length > 1 ? knownSlots(facts.returnSlots).map(slot => placeLine(slot, lang)).filter(Boolean) : [];
+    return {form:places.length ? 'places' : 'plain',
+      tokens:{date:formatDate(facts.returnDate, facts.today, lang), where:places.join(zh ? '；' : '; ')}};
+  }
+  if (scene === 'relief-ask' || scene === 'relief-chase' || scene === 'thanks') {
+    const site = facts.site || (knownSlots(facts.slots)[0] || {}).site;
+    const date = facts.date;
+    if (!date || !site || site === '工地待核') return null;
+    const slot = facts.site ? {site:facts.site, tc:facts.tc, shift:facts.shift} : knownSlots(facts.slots)[0];
+    return {form:'plain', tokens:{date:formatDate(date, facts.today, lang), place:placeLine(slot, lang)},
+      map:scene === 'relief-ask' ? mapsLink(facts.navigation) : ''};
+  }
+  if (scene === 'site-notice') {
+    if (!facts.date) return null;
+    const lines = [];
+    for (const item of facts.items || []) {
+      const place = placeLine(item, lang);
+      if (!place) continue;
+      let line = place;
+      if (item.who && item.who !== '人员待核') {
+        line += item.pending
+          ? (zh ? '（' + item.who + ' 休假待确认）' : ' (' + item.who + ', leave not confirmed)')
+          : (zh ? '（' + item.who + ' 休假）' : ' (' + item.who + ' on leave)');
+      }
+      lines.push('• ' + line);
     }
-    lines.push(line);
+    if (!lines.length) return null;
+    return {form:'plain', tokens:{date:formatDate(facts.date, facts.today, lang), list:lines.join('\n')}};
   }
-  if (!lines.length) return '';
-  const date = formatDate(facts.date, facts.today, lang);
-  const body = lines.map(line => '• ' + line).join('\n');
-  return lang === 'zh' ? date + '还有这些岗位没安排：\n' + body : date + ', still to arrange:\n' + body;
+  return null;
+}
+function corpusVariants(scene, form, lang, tone) {
+  const forms = ((CORPUS.scenes || {})[scene] || {}).forms || {};
+  const byTone = (forms[form] || {})[lang] || {};
+  if ((byTone[tone] || []).length) return {tone, list:byTone[tone]};
+  return {tone:'casual', list:byTone.casual || []};
+}
+function sceneTones(scene, facts, lang) {
+  const found = sceneTokens(scene, facts, lang);
+  if (!found) return [];
+  const forms = ((CORPUS.scenes || {})[found.scene || scene] || {}).forms || {};
+  const byTone = (forms[found.form] || {})[lang] || {};
+  return TONES.filter(tone => (byTone[tone] || []).length);
 }
 function containsPhone(text, facts) {
   for (const phone of facts.phones || []) {
@@ -464,22 +514,20 @@ function composeFail(lang, key) {
   };
   return {ok:false, text:'', scene:'', reason:(copy[lang] || copy.en)[key]};
 }
-function composeMessage(facts, scene, lang) {
+function composeMessage(facts, scene, lang, options) {
   const language = lang === 'zh' ? 'zh' : 'en';
   const chosen = scene || detectScene(facts);
-  let text = '';
-  if (chosen === 'arrival') text = arrivalText(facts, language);
-  else if (chosen === 'upcoming' || chosen === 'relief-set') text = dutyText(facts, language);
-  else if (chosen === 'leave-before') text = leaveBeforeText(facts, language);
-  else if (chosen === 'leave-during') text = language === 'zh' ? '最近还好吗？' : 'Hi, hope everything is going well.';
-  else if (chosen === 'leave-sick') text = sickReason(facts.reason) ? (language === 'zh' ? '今天身体怎么样？' : 'Hi, how are you feeling today?') : '';
-  else if (chosen === 'leave-return') text = returnText(facts, language);
-  else if (chosen === 'relief-ask') text = reliefAskText(facts, language);
-  else if (chosen === 'site-notice') text = noticeText(facts, language);
-  else if (chosen === 'leave-closed') return composeFail(language, 'closed');
-  if (!text) return composeFail(language, 'missing');
+  if (chosen === 'leave-closed') return composeFail(language, 'closed');
+  const found = sceneTokens(chosen, facts, language);
+  if (!found) return composeFail(language, 'missing');
+  const wanted = TONES.includes((options || {}).tone) ? options.tone : 'casual';
+  const {tone, list} = corpusVariants(found.scene || chosen, found.form, language, wanted);
+  if (!list.length) return composeFail(language, 'missing');
+  const index = (((options || {}).variant || 0) % list.length + list.length) % list.length;
+  let text = list[index].replace(/\{(\w+)\}/g, (_, key) => found.tokens[key] == null ? '' : found.tokens[key]);
+  if (found.map) text += language === 'zh' ? '\n定位：' + found.map : '\nLocation: ' + found.map;
   if (containsPhone(text, facts)) return composeFail(language, 'private');
-  return {ok:true, text, scene:chosen, reason:''};
+  return {ok:true, text, scene:chosen, reason:'', tone, variant:index, count:list.length};
 }
 /* COMPOSE_END */
 /* 版本是否弹出只看发布记录和本机已读版本号。判断不读页面，以后别的内部页可以整段抄走。 */
@@ -510,8 +558,8 @@ function releaseNotice(record, seen){
   return {popup, current, history, seen: read, unread};
 }
 /* RELEASES_END */
-const RELEASE_RECORD = {"page":"leave","entries":[{"version":"2026.11.29.15","date":"2026-11-29","notice":"major","kind":"feature","added":{"zh":["点消息图标可预览、切换语言和场景、复制，或打开 WhatsApp 草稿。"],"en":["Tap the message icon to preview, change the language or scenario, copy, or open a WhatsApp draft."]},"improved":{"zh":["电话、消息、WhatsApp 和导航改为右侧图标，排班与休假名单更易扫读。"],"en":["Call, message, WhatsApp and directions now use compact icons beside the relevant row."]},"fixes":{"zh":[],"en":[]},"removed":{"zh":[],"en":[]},"highlights":{"zh":["查看排班、待替班、休假和司机名册，按需打开联系操作。"],"en":["Check schedules, coverage, leave and the driver directory, with contact actions beside each row."]}},{"version":"2026.11.28.4","date":"2026-11-28","notice":"major","kind":"feature","added":{"zh":["同一天的发布有独立版本号。"],"en":["Each release has a distinct version, including same-day updates."]},"improved":{"zh":["首次打开显示页面功能。之后会提醒仍未读的重要更新。"],"en":["The first visit introduces the page. Later visits show missed important updates."]},"fixes":{"zh":["小修复会保留在历史中，重要更新仍可收到提醒。"],"en":["Routine fixes stay in history and no longer suppress important updates."]},"removed":{"zh":[],"en":[]},"highlights":{"zh":["查看今日排班、待替班、休假和司机名册。","逐条选择通知语言，再复制或打开 WhatsApp 草稿。"],"en":["See the schedule, coverage, leave and drivers.","Choose the language for each draft before copying or opening WhatsApp."]}},{"version":"2026.11.28.2","date":"2026-11-28","notice":"fix","kind":"feature","added":{"zh":[],"en":[]},"improved":{"zh":["调度操作、导航与公告统一为中文。"],"en":["The dispatch interface and notices use Chinese."]},"fixes":{"zh":["通知按收件人提供默认语言，复制与 WhatsApp 草稿一致。"],"en":["Message language follows the recipient. Copy and WhatsApp agree."]},"removed":{"zh":[],"en":[]},"highlights":{"zh":["查看排班、待替班、休假和司机名册；每条通知可单独换语言。"],"en":["View schedules, coverage, leave and drivers. Each draft can use either language."]}},{"version":"2026.11.28","date":"2026-11-28","notice":"major","kind":"feature","added":{"zh":["第四页改为司机名册","已核实的国籍显示在姓名右边，点国旗可以看到国家名称","排班和休假的消息按当天的情况生成，默认是英文"],"en":["The fourth page is now Operator Directory","A checked nationality shows beside the name. Tap the flag to read the country","Schedule and leave messages follow the day. English is the default"]},"improved":{"zh":["排班行以常用称呼和头像为主，证件姓名放在下面","没有照片时显示姓名首字母","国籍没核实的，不显示国旗"],"en":["A shift row leads with the everyday name and initials. The document name sits underneath","A person without a photo gets initials","No flag appears unless the nationality is checked"]},"fixes":{"zh":[],"en":[]},"removed":{"zh":[],"en":[]},"highlights":{"zh":["今日排班、待替班、休假记录、司机名册","待替班可以找人，或复制英文消息","国籍只用来认出是谁，不改变排班顺序","有已核号码时可以打电话或发 WhatsApp"],"en":["Schedule, coverage, leave, and the operator directory","Coverage can find a driver, or copy an English message","Nationality is only for recognition. It does not change who is assigned","A checked number can call or open WhatsApp"]}},{"version":"2026.11.27","date":"2026-11-27","notice":"major","kind":"feature","added":{"zh":["司机分成 S Pass、本地司机、替班司机","工地有确认坐标时，点工地名或导航，打开苹果地图驾车路线"],"en":["Drivers are grouped into S Pass, local, and relief","A confirmed site location opens Apple Maps driving directions"]},"improved":{"zh":["没有确认坐标的工地不再打开错误地点"],"en":["A site without a confirmed location no longer opens the wrong place"]},"fixes":{"zh":[],"en":[]},"removed":{"zh":[],"en":[]},"highlights":{"zh":["今日排班、待替班、休假记录、司机信息库","待替班可以找人，或复制英文邀班","休假可以按日历看即将到来和本月已过的日期","有已核号码时可以打电话或发 WhatsApp"],"en":["Schedule, coverage, leave, and drivers","Coverage can find a driver, or copy an English request","Leave can be checked on a calendar for coming dates and earlier this month","A checked number can call or open WhatsApp"]}}]};
-const SCENE_LABEL = {arrival:'到岗', upcoming:'上岗安排', 'relief-set':'替班已定', 'relief-ask':'找替班', 'leave-before':'休假前', 'leave-during':'休假中', 'leave-sick':'病假', 'leave-return':'返岗', 'site-notice':'现场通知'};
+const RELEASE_RECORD = {"page":"leave","entries":[{"version":"2026.11.30.1","date":"2026-11-30","notice":"major","kind":"feature","added":{"zh":["司机有登记证件照的显示头像，没有的用姓氏或首字母。","消息可选日常、亲切客气、紧急三种语气，可换个说法，复制前可以直接改。"],"en":["Drivers with a registered ID photo now show it; others show their initials.","Messages offer casual, warm and urgent tones, alternative wording, and can be edited before copying."]},"improved":{"zh":["休假按 谁休 → 哪台机 → 哪几天 → 谁替班 排列，请假和替班状态分开显示。","司机名册显示能开的塔吊类型和 MOM 操作证卡面到期日。","待替班的找人按钮移到最右；生成消息、电话、短信、WhatsApp 用不同图标。"],"en":["Leave cards now read: who, which crane, which days, who covers — with leave and cover status shown separately.","The driver directory shows crane types and the MOM card expiry date.","Find relief now sits on the far right; draft, call, SMS and WhatsApp each have their own icon."]},"fixes":{"zh":["英文消息不再带工地的中文叫法。"],"en":["English messages no longer include the Chinese site nickname."]},"removed":{"zh":[],"en":[]},"highlights":{"zh":["查看排班、待替班、休假和司机名册，按需生成消息、打电话或发 WhatsApp。"],"en":["Check schedules, coverage, leave and drivers, then draft a message, call or WhatsApp."]}},{"version":"2026.11.29.15","date":"2026-11-29","notice":"major","kind":"feature","added":{"zh":["点消息图标可预览、切换语言和场景、复制，或打开 WhatsApp 草稿。"],"en":["Tap the message icon to preview, change the language or scenario, copy, or open a WhatsApp draft."]},"improved":{"zh":["电话、消息、WhatsApp 和导航改为右侧图标，排班与休假名单更易扫读。"],"en":["Call, message, WhatsApp and directions now use compact icons beside the relevant row."]},"fixes":{"zh":[],"en":[]},"removed":{"zh":[],"en":[]},"highlights":{"zh":["查看排班、待替班、休假和司机名册，按需打开联系操作。"],"en":["Check schedules, coverage, leave and the driver directory, with contact actions beside each row."]}},{"version":"2026.11.28.4","date":"2026-11-28","notice":"major","kind":"feature","added":{"zh":["同一天的发布有独立版本号。"],"en":["Each release has a distinct version, including same-day updates."]},"improved":{"zh":["首次打开显示页面功能。之后会提醒仍未读的重要更新。"],"en":["The first visit introduces the page. Later visits show missed important updates."]},"fixes":{"zh":["小修复会保留在历史中，重要更新仍可收到提醒。"],"en":["Routine fixes stay in history and no longer suppress important updates."]},"removed":{"zh":[],"en":[]},"highlights":{"zh":["查看今日排班、待替班、休假和司机名册。","逐条选择通知语言，再复制或打开 WhatsApp 草稿。"],"en":["See the schedule, coverage, leave and drivers.","Choose the language for each draft before copying or opening WhatsApp."]}},{"version":"2026.11.28.2","date":"2026-11-28","notice":"fix","kind":"feature","added":{"zh":[],"en":[]},"improved":{"zh":["调度操作、导航与公告统一为中文。"],"en":["The dispatch interface and notices use Chinese."]},"fixes":{"zh":["通知按收件人提供默认语言，复制与 WhatsApp 草稿一致。"],"en":["Message language follows the recipient. Copy and WhatsApp agree."]},"removed":{"zh":[],"en":[]},"highlights":{"zh":["查看排班、待替班、休假和司机名册；每条通知可单独换语言。"],"en":["View schedules, coverage, leave and drivers. Each draft can use either language."]}},{"version":"2026.11.28","date":"2026-11-28","notice":"major","kind":"feature","added":{"zh":["第四页改为司机名册","已核实的国籍显示在姓名右边，点国旗可以看到国家名称","排班和休假的消息按当天的情况生成，默认是英文"],"en":["The fourth page is now Operator Directory","A checked nationality shows beside the name. Tap the flag to read the country","Schedule and leave messages follow the day. English is the default"]},"improved":{"zh":["排班行以常用称呼和头像为主，证件姓名放在下面","没有照片时显示姓名首字母","国籍没核实的，不显示国旗"],"en":["A shift row leads with the everyday name and initials. The document name sits underneath","A person without a photo gets initials","No flag appears unless the nationality is checked"]},"fixes":{"zh":[],"en":[]},"removed":{"zh":[],"en":[]},"highlights":{"zh":["今日排班、待替班、休假记录、司机名册","待替班可以找人，或复制英文消息","国籍只用来认出是谁，不改变排班顺序","有已核号码时可以打电话或发 WhatsApp"],"en":["Schedule, coverage, leave, and the operator directory","Coverage can find a driver, or copy an English message","Nationality is only for recognition. It does not change who is assigned","A checked number can call or open WhatsApp"]}},{"version":"2026.11.27","date":"2026-11-27","notice":"major","kind":"feature","added":{"zh":["司机分成 S Pass、本地司机、替班司机","工地有确认坐标时，点工地名或导航，打开苹果地图驾车路线"],"en":["Drivers are grouped into S Pass, local, and relief","A confirmed site location opens Apple Maps driving directions"]},"improved":{"zh":["没有确认坐标的工地不再打开错误地点"],"en":["A site without a confirmed location no longer opens the wrong place"]},"fixes":{"zh":[],"en":[]},"removed":{"zh":[],"en":[]},"highlights":{"zh":["今日排班、待替班、休假记录、司机信息库","待替班可以找人，或复制英文邀班","休假可以按日历看即将到来和本月已过的日期","有已核号码时可以打电话或发 WhatsApp"],"en":["Schedule, coverage, leave, and drivers","Coverage can find a driver, or copy an English request","Leave can be checked on a calendar for coming dates and earlier this month","A checked number can call or open WhatsApp"]}}]};
+const SCENE_LABEL = Object.fromEntries(Object.entries(CORPUS.scenes || {}).map(([id, scene]) => [id, scene.label]));
 function messageLanguage(kind, nation){
   return kind === 'notice' || nation === 'CN' ? 'zh' : 'en';
 }
@@ -532,55 +580,105 @@ function messageChoice(label, options, value, change){
   field.append(select);
   return field;
 }
+function segmented(label, options, value, change){
+  const wrap = el('div','choice-label'), row = el('div','tone-row');
+  wrap.append(el('span','',label), row);
+  const buttons = options.map(([id, text]) => {
+    const button = el('button','',text);
+    button.type = 'button';
+    button.dataset.value = id;
+    button.setAttribute('aria-pressed', String(id === value));
+    button.onclick = () => {
+      for(const other of buttons) other.setAttribute('aria-pressed', String(other === button));
+      change(id);
+    };
+    row.append(button);
+    return button;
+  });
+  return {node:wrap, buttons};
+}
 function openMessage(facts, phone, name, scenes, scene, language){
   const sheet = $('messageSheet'), body = $('messageBody'), status = $('messageStatus');
   $('messageTitle').textContent = name ? '消息预览 · ' + name : '消息预览';
   body.replaceChildren();
+  let tone = 'casual', variant = 0, edited = false, current = null;
   const choices = el('div','message-choices');
   if(scenes.length > 1){
-    choices.append(messageChoice('沟通场景', scenes.map(id => [id, SCENE_LABEL[id]]), scene, value => {
-      scene = value;
-      refresh();
+    choices.append(messageChoice('沟通场景', scenes.map(id => [id, SCENE_LABEL[id] || id]), scene, value => {
+      scene = value; variant = 0; refresh();
     }));
   }
-  choices.append(messageChoice('本条通知语言', [['zh','中文消息'],['en','英文消息']], language, value => {
-    language = value;
-    refresh();
-  }));
-  const preview = el('p','message-preview');
-  preview.setAttribute('aria-live','polite');
+  const lang = segmented('本条通知语言', [['zh','中文'],['en','English']], language, value => {
+    language = value; refresh();
+  });
+  const tones = segmented('语气', [['casual','日常'],['warm','亲切客气'],['urgent','紧急']], tone, value => {
+    tone = value; variant = 0; refresh();
+  });
+  const preview = el('textarea','message-preview');
+  preview.setAttribute('aria-label','消息内容，可修改后复制');
+  preview.rows = 5;
+  const note = el('p','message-note');
+  note.hidden = true;
+  const restore = el('button','','恢复原句');
+  restore.type = 'button';
+  restore.onclick = () => refresh();
+  note.append(el('span','','已手动修改，复制和 WhatsApp 用改后的文字'), restore);
+  const reword = action('换个说法', () => { variant += 1; refresh(); });
   const copy = action('复制消息', async () => {
-    const msg = composeMessage(facts, scene, language);
-    if(!msg.ok) return;
+    const text = preview.value;
+    if(!current || !current.ok || !text.trim()) return;
     try{
-      await navigator.clipboard.writeText(msg.text);
-      if(sheet.open && body.contains(preview)) status.textContent = '已复制';
+      await navigator.clipboard.writeText(text);
+      if(sheet.open && body.contains(preview)) status.textContent = '已复制，未发送';
     } catch(e){
-      if(sheet.open && body.contains(preview)) prompt('复制', msg.text);
+      if(sheet.open && body.contains(preview)) prompt('复制', text);
     }
   });
   const buttons = el('div','message-buttons');
-  buttons.append(copy);
+  buttons.append(reword, copy);
   const wa = phone ? externalAction('action whatsapp', 'WhatsApp', '') : null;
   if(wa) buttons.append(wa);
-  function refresh(){
-    const msg = composeMessage(facts, scene, language);
-    preview.textContent = msg.ok ? msg.text : composeMessage(facts, scene, 'zh').reason;
-    status.textContent = '';
-    copy.disabled = !msg.ok;
-    if(wa){
-      wa.hidden = !msg.ok;
-      if(msg.ok) wa.href = whatsappUrl(phone, msg.text);
-      else wa.removeAttribute('href');
-    }
+  function syncLinks(){
+    if(!wa) return;
+    const ok = current && current.ok && preview.value.trim();
+    wa.hidden = !ok;
+    if(ok) wa.href = whatsappUrl(phone, preview.value);
+    else wa.removeAttribute('href');
   }
-  body.append(choices, preview, buttons);
+  preview.oninput = () => {
+    edited = !!current && current.ok && preview.value !== current.text;
+    note.hidden = !edited;
+    status.textContent = '';
+    syncLinks();
+  };
+  function refresh(){
+    const usable = sceneTones(scene, facts, language);
+    for(const button of tones.buttons){
+      button.disabled = !usable.includes(button.dataset.value);
+    }
+    current = composeMessage(facts, scene, language, {tone, variant});
+    for(const button of tones.buttons) button.setAttribute('aria-pressed', String(button.dataset.value === (current.tone || tone)));
+    preview.value = current.ok ? current.text : composeMessage(facts, scene, 'zh').reason;
+    preview.readOnly = !current.ok;
+    edited = false;
+    note.hidden = true;
+    status.textContent = '';
+    copy.disabled = !current.ok;
+    reword.disabled = !current.ok || (current.count || 0) < 2;
+    syncLinks();
+  }
+  choices.append(lang.node, tones.node);
+  body.append(choices, preview, note, buttons);
   refresh();
   sheet.showModal();
 }
 const ICON_PATH = {
   phone:'<path d="M7 3H4a1 1 0 0 0-1 1c0 9.4 7.6 17 17 17a1 1 0 0 0 1-1v-3l-5-2-1.8 2a14 14 0 0 1-7.2-7.2L9 8 7 3Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>',
-  message:'<path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6 3V6a2 2 0 0 1 2-2Zm2 5h10M7 13h7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
+  // 生成消息：纸和笔，只是起草预览，不会发出去。
+  compose:'<path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6M8 15l1-4 8.5-8.5a2.1 2.1 0 0 1 3 3L12 14l-4 1Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
+  // 短信：普通气泡，打开手机短信。
+  sms:'<path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-9l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="8" cy="11" r="1.1"/><circle cx="12" cy="11" r="1.1"/><circle cx="16" cy="11" r="1.1"/>',
+  calendar:'<path d="M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm-1 5h16M8 3v4m8-4v4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
   navigation:'<path d="m21 3-6.8 18-3.3-7.9L3 9.8 21 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
   // WhatsApp brand mark from Simple Icons.
   whatsapp:'<path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>'
@@ -604,13 +702,9 @@ function whatsappUrl(phone, text){
   if(text) url.searchParams.set('text', text);
   return url.href;
 }
+/* 统一顺序：生成消息 · 电话 · 短信 · WhatsApp · 导航。生成消息只预览和复制，不发送。 */
 function contactActions({phone, name = '', facts, nation, navigation} = {}){
   const actions = el('div','contact-actions');
-  if(phone){
-    const call = el('a');
-    call.href = 'tel:' + phone.replace(/[^\d+]/g, '');
-    actions.append(iconAction(call, 'phone', '打电话给' + name));
-  }
   let draft;
   if(facts){
     const scenes = applicableScenes(facts), detected = detectScene(facts);
@@ -618,13 +712,22 @@ function contactActions({phone, name = '', facts, nation, navigation} = {}){
     const language = messageLanguage(facts.kind, nation);
     draft = composeMessage(facts, scene, language);
     if(scenes.length || draft.ok){
-      const message = el('button');
-      message.type = 'button';
-      message.onclick = () => openMessage(facts, phone, name, scenes, scene, language);
-      actions.append(iconAction(message, 'message', name ? '消息 · ' + name : '消息'));
+      const compose = el('button');
+      compose.type = 'button';
+      compose.onclick = () => openMessage(facts, phone, name, scenes, scene, language);
+      actions.append(iconAction(compose, 'compose', name ? '生成消息 · ' + name : '生成消息'));
     } else {
       actions.append(el('span','hint',composeMessage(facts, scene, 'zh').reason));
     }
+  }
+  if(phone){
+    const digits = phone.replace(/[^\d+]/g, '');
+    const call = el('a');
+    call.href = 'tel:' + digits;
+    actions.append(iconAction(call, 'phone', '打电话给' + name));
+    const sms = el('a');
+    sms.href = 'sms:' + digits;
+    actions.append(iconAction(sms, 'sms', '发短信给' + name));
   }
   if(phone && (!draft || draft.ok)){
     const wa = externalAction('', '', whatsappUrl(phone, draft?.text));
@@ -639,23 +742,18 @@ function action(label, run){
 function chip(text){ return el('span', 'chiptype' + (text.includes('待核') ? ' unknown' : ''), text); }
 const info = name => (data.people || {})[name] || {full:'', types:[], certificates:[]};
 const pretty = phone => phone.replace(/^\+65(\d{4})(\d{4})$/, '+65 $1 $2');
-function details(name, phone, note){
-  const p = info(name), d = el('details'), s = el('summary','',name);
-  if(note) s.append(el('small','',note));
-  d.append(s);
-  const lines = [p.full && '全名：' + p.full,
-                 p.types.length ? '能开：' + p.types.join('、') : '能开机型：未登记', ...p.certificates];
-  for(const line of lines.filter(Boolean)) d.append(el('div','detail',line));
-  return d;
-}
 function coverageCard(r){
   const c = el('div','card gap coverage-card'), b = el('div','body');
-  const who = el('div','who', `${r.who} 休假${r.part ? '（'+r.part+'）' : ''}`);
-  if(r.pending) who.append(el('span','tag','请假待确认'));
-  const site = el('div','need',`${r.site} · ${r.tc || '塔吊待核'} `);
-  site.append(chip(r.crane));
+  const shift = shiftLabel(r.part || shiftFor(r.date, r.site, r.tc), 'zh');
+  const site = el('div','where', r.site);
+  const need = el('div','need', [r.tc || '塔吊待核', shift].filter(Boolean).join(' · ') + ' ');
+  need.append(chip(r.crane));
+  const who = el('div','coverage-who');
+  who.append(JiaanPerson.avatar(personFor(r.who, r.who_ref), {size:'sm'}),
+    el('span','who', r.who + ' 休假' + (r.part ? '（' + r.part + '）' : '')));
+  if(r.pending) who.append(el('span','pill wait','请假待确认'));
   const summary = el('div','coverage-summary'), content = el('div');
-  content.append(who, site);
+  content.append(site, need, who);
   summary.append(content, coverageActions(r));
   b.append(summary);
   c.append(b);
@@ -706,7 +804,9 @@ function reliefFacts(row){
 function coverageActions(row){
   const actions = contactActions({facts:reliefFacts(row)});
   actions.classList.add('coverage-actions');
-  actions.prepend(action('找人', () => findRelief(row)));
+  const find = action('找人', () => findRelief(row));
+  find.classList.add('find-action');
+  actions.append(find);
   return actions;
 }
 function jumpDriverGroup(group){
@@ -795,49 +895,99 @@ function paintFoot(){
   $('foot').append(button);
 }
 let tab = 'today', past = false, dayAt = null, coverageDate = '', directoryQuery = '', focusRef = '';
-const NATION_NAME = {BD:{zh:'孟加拉',en:'Bangladesh'},CN:{zh:'中国',en:'China'},ID:{zh:'印度尼西亚',en:'Indonesia'},IN:{zh:'印度',en:'India'},LK:{zh:'斯里兰卡',en:'Sri Lanka'},MM:{zh:'缅甸',en:'Myanmar'},MY:{zh:'马来西亚',en:'Malaysia'},NP:{zh:'尼泊尔',en:'Nepal'},PH:{zh:'菲律宾',en:'Philippines'},SG:{zh:'新加坡',en:'Singapore'},TH:{zh:'泰国',en:'Thailand'},VN:{zh:'越南',en:'Vietnam'}};
-function initials(name){
-  const text = (name || '').trim();
-  if(!text || text === '人员待核') return '·';
-  if(/[\u3400-\u9fff]/.test(text)) return [...text][0];
-  const letters = text.split(/\s+/).map(part => [...part][0]).filter(ch => /[A-Za-z]/.test(ch || ''));
-  if(letters.length >= 2) return (letters[0] + letters[1]).toUpperCase();
-  if(letters.length === 1) return letters[0].toUpperCase();
-  return [...text][0];
+/* 嘉安员工身份组件（共享展示层，GH-20261130-01）。
+   同一个人在各页显示同一套：头像（有已登记证件照用照片，没有用中文姓氏或英文首字母）、常用称呼、正式姓名、已核国籍。
+   数据由生成器按 Worker UID 准备好（person_photos.py、display_names.py），页面只显示，不推断。
+   输入 person = {name, legal, nation, photo, ref}；样式类名 avatar / identity / name-row / display-name / legal / flag / role。 */
+const JiaanPerson = (function(){
+  const NATION_NAME = {BD:{zh:'孟加拉',en:'Bangladesh'},CN:{zh:'中国',en:'China'},ID:{zh:'印度尼西亚',en:'Indonesia'},IN:{zh:'印度',en:'India'},LK:{zh:'斯里兰卡',en:'Sri Lanka'},MM:{zh:'缅甸',en:'Myanmar'},MY:{zh:'马来西亚',en:'Malaysia'},NP:{zh:'尼泊尔',en:'Nepal'},PH:{zh:'菲律宾',en:'Philippines'},SG:{zh:'新加坡',en:'Singapore'},TH:{zh:'泰国',en:'Thailand'},VN:{zh:'越南',en:'Vietnam'}};
+  const PHOTO = /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/;
+  function make(tag, cls, text){
+    const node = document.createElement(tag);
+    if(cls) node.className = cls;
+    if(text != null) node.textContent = text;
+    return node;
+  }
+  function initials(name){
+    const text = (name || '').trim();
+    if(!text || text === '人员待核') return '·';
+    if(/[㐀-鿿]/.test(text)) return [...text][0];
+    const letters = text.split(/\s+/).map(part => [...part][0]).filter(ch => /[A-Za-z]/.test(ch || ''));
+    if(letters.length >= 2) return (letters[0] + letters[1]).toUpperCase();
+    if(letters.length === 1) return letters[0].toUpperCase();
+    return [...text][0];
+  }
+  function flagEmoji(code){
+    return /^[A-Z]{2}$/.test(code || '') ? String.fromCodePoint(...[...code].map(ch => 127397 + ch.charCodeAt(0))) : '';
+  }
+  function flag(code){
+    const names = NATION_NAME[code], emoji = flagEmoji(code);
+    if(!names || !emoji) return null;
+    const button = make('button', 'flag', emoji);
+    button.type = 'button';
+    button.title = names.zh;
+    button.setAttribute('aria-label', names.zh);
+    button.setAttribute('aria-pressed', 'false');
+    button.onclick = event => {
+      event.stopPropagation();
+      const open = button.getAttribute('aria-pressed') === 'true';
+      button.setAttribute('aria-pressed', String(!open));
+      button.textContent = open ? emoji : names.zh;
+    };
+    return button;
+  }
+  function avatar(person, options){
+    const {size = 'lg', onOpen} = options || {};
+    const node = make(onOpen ? 'button' : 'span', size === 'sm' ? 'avatar sm' : 'avatar');
+    if(person && PHOTO.test(person.photo || '')){
+      const img = make('img');
+      img.src = person.photo;
+      img.alt = '';
+      img.decoding = 'async';
+      node.classList.add('has-photo');
+      node.append(img);
+    } else node.textContent = initials(person && person.name);
+    if(onOpen){
+      node.type = 'button';
+      node.setAttribute('aria-label', '查看 ' + ((person && person.name) || ''));
+      node.onclick = onOpen;
+    } else node.setAttribute('aria-hidden', 'true');
+    return node;
+  }
+  function identity(person, options){
+    const {size = 'lg', role = '', onOpen} = options || {};
+    const row = make('div', size === 'sm' ? 'identity compact' : 'identity');
+    const main = make('div', 'identity-main'), top = make('div', 'name-row');
+    const heading = make(onOpen ? 'button' : (size === 'sm' ? 'strong' : 'h3'), 'display-name', person.name || '');
+    if(onOpen){
+      heading.type = 'button';
+      heading.classList.add('identity-jump');
+      heading.onclick = onOpen;
+    }
+    top.append(heading);
+    const mark = flag(person.nation);
+    if(mark) top.append(mark);
+    main.append(top);
+    if(person.legal) main.append(make('p', 'legal', person.legal));
+    if(role) main.append(make('p', 'role', role));
+    row.append(avatar(person, {size, onOpen}), main);
+    return row;
+  }
+  return {initials, avatar, identity, flag, NATION_NAME};
+})();
+
+const initials = JiaanPerson.initials;
+function operatorByRef(ref){
+  return ref ? (data.operators || []).find(person => person.ref === ref) || null : null;
 }
-function flagEmoji(code){
-  return /^[A-Z]{2}$/.test(code || '') ? String.fromCodePoint(...[...code].map(ch => 127397 + ch.charCodeAt(0))) : '';
-}
-function flagButton(code){
-  const names = NATION_NAME[code];
-  const emoji = flagEmoji(code);
-  if(!names || !emoji) return null;
-  const button = el('button', 'flag', emoji);
-  button.type = 'button';
-  button.title = names.zh;
-  button.setAttribute('aria-label', names.zh);
-  button.setAttribute('aria-pressed', 'false');
-  button.onclick = event => {
-    event.stopPropagation();
-    const open = button.getAttribute('aria-pressed') === 'true';
-    button.setAttribute('aria-pressed', String(!open));
-    button.textContent = open ? emoji : names.zh;
-  };
-  return button;
+/* 同一个人在所有分页用同一套身份：按人员跳转键取头像、正式姓名、国籍。 */
+function personFor(name, ref, extra){
+  const op = operatorByRef(ref), more = extra || {};
+  return {name:name || '', ref:ref || '', photo:op ? op.photo : '',
+    legal:more.legal || (op && op.legal) || info(name).full || '', nation:more.nation || (op && op.nation) || ''};
 }
 function identityBlock(person, compact){
-  const row = el('div', compact ? 'identity compact' : 'identity');
-  const face = el('span', compact ? 'avatar sm' : 'avatar', initials(person.name));
-  face.setAttribute('aria-hidden', 'true');
-  const main = el('div', 'identity-main');
-  const top = el('div', 'name-row');
-  top.append(el(compact ? 'strong' : 'h3', 'display-name', person.name || ''));
-  const flag = flagButton(person.nation);
-  if(flag) top.append(flag);
-  main.append(top);
-  if(person.legal) main.append(el('p', 'legal', person.legal));
-  row.append(face, main);
-  return row;
+  return JiaanPerson.identity(person, {size:compact ? 'sm' : 'lg'});
 }
 function showOperator(ref){
   if(!ref) return;
@@ -849,28 +999,8 @@ function showOperator(ref){
   draw();
 }
 function scheduleIdentity(slot){
-  const row = el('div', 'identity compact');
-  const face = el(slot.ref ? 'button' : 'span', 'avatar sm', initials(slot.name));
-  if(slot.ref){
-    face.type = 'button';
-    face.setAttribute('aria-label', slot.name || '');
-    face.onclick = () => showOperator(slot.ref);
-  } else face.setAttribute('aria-hidden', 'true');
-  const main = el('div', 'identity-main');
-  const top = el('div', 'name-row');
-  const heading = el(slot.ref ? 'button' : 'strong', 'display-name', slot.name || '');
-  if(slot.ref){
-    heading.type = 'button';
-    heading.classList.add('identity-jump');
-    heading.onclick = () => showOperator(slot.ref);
-  }
-  top.append(heading);
-  const flag = flagButton(slot.nation);
-  if(flag) top.append(flag);
-  main.append(top);
-  if(slot.legal) main.append(el('p', 'legal', slot.legal));
-  row.append(face, main);
-  return row;
+  return JiaanPerson.identity(personFor(slot.name, slot.ref, slot),
+    {size:'sm', onOpen:slot.ref ? () => showOperator(slot.ref) : null});
 }
 function personMatches(person, query){
   if(!query) return true;
@@ -888,7 +1018,6 @@ function switchTab(next){
 }
 function drawOperators(list){
   const people = data.operators || [];
-  const labels = {'平桥':'平臂塔吊','上下桥':'动臂塔吊'};
   if(ask){
     const bar = el('div','ask-bar');
     bar.append(el('span','', '正在问：' + dayName(ask.date) + ' ' + (ask.site || '') + ' ' + (ask.tc || '')));
@@ -912,13 +1041,9 @@ function drawOperators(list){
       const factsForAsk = ask ? {kind:'relief-ask', today:sg(), date:ask.date, site:ask.site, tc:ask.tc,
         shift:ask.shift, navigation:ask.navigation, phones:p.phone ? [p.phone] : []} : undefined;
       header.append(identityBlock(p, false), contactActions({phone:p.phone, name:p.name, facts:factsForAsk, nation:p.nation}));
-      const types = el('div','type-row');
-      for(const type of p.types) if(labels[type]) types.append(chip(labels[type]));
-      if(!types.childElementCount) types.append(el('span','detail','机型未登记'));
       const facts = el('div','facts');
       if(p.area) facts.append(el('div','detail','居住地区：' + p.area));
-      for(const cert of p.certificates || []) facts.append(el('div','detail', cert));
-      box.append(header, types, facts);
+      box.append(header, ...qualification(p), facts);
       section.append(box);
     }
     if(!groupPeople.length) section.append(el('p','empty','本组暂无记录。'));
@@ -930,6 +1055,42 @@ function drawOperators(list){
     focusRef = '';
     if(node) node.scrollIntoView({block:'center'});
   }
+}
+const MOM_LABEL = {'平臂':'平臂塔吊','动臂':'动臂塔吊','码头塔吊':'码头塔吊','履带吊':'履带吊'};
+const SKILL_MOM = {'平桥':'平臂','上下桥':'动臂'};
+function fullDate(iso){
+  return `${Number(iso.slice(0,4))}年${Number(iso.slice(5,7))}月${Number(iso.slice(8,10))}日`;
+}
+function daysUntil(iso){
+  return Math.round((Date.parse(iso + 'T00:00:00Z') - Date.parse(sg() + 'T00:00:00Z')) / 86400000);
+}
+/* 持有证件不等于有效：只照录卡面到期日；没有日期写待核，过期写过期。 */
+function qualification(p){
+  if(!p.mom){
+    // 过渡：线上旧数据包还没有 mom 字段，按旧标签显示，等下一次数据刷新。
+    const types = el('div','type-row');
+    for(const type of p.types || []) if(SKILL_MOM[type]) types.append(chip(MOM_LABEL[SKILL_MOM[type]]));
+    return [types, ...(p.certificates || []).map(cert => el('div','qual', cert))];
+  }
+  const mom = p.mom;
+  const active = mom.state === 'valid' || mom.state === 'unknown';
+  const shown = new Set((p.types || []).map(type => SKILL_MOM[type]).filter(Boolean));
+  if(active) for(const type of mom.types || []) shown.add(type);
+  const types = el('div','type-row');
+  for(const type of ['平臂','动臂','码头塔吊','履带吊']) if(shown.has(type)) types.append(chip(MOM_LABEL[type]));
+  if(!types.childElementCount && active) types.append(chip('机型待核'));
+  const line = el('div','qual');
+  if(mom.state === 'valid'){
+    const left = daysUntil(mom.until);
+    line.append('MOM 操作证 · 卡面到期 ' + fullDate(mom.until));
+    if(left <= 0) line.append(' ', el('span','bad','今天到期'));
+    else if(left <= 30) line.append(' ', el('span','warn', left + ' 天后到期'));
+  } else if(mom.state === 'unknown') line.append('MOM 操作证 · 到期日待核');
+  else if(mom.state === 'expired') line.append(el('span','bad','MOM 操作证已过期' + (mom.until ? '（' + fullDate(mom.until) + '）' : '')));
+  else line.append('暂无 MOM 操作证记录');
+  const out = [types, line];
+  if((p.bca || []).length) out.push(el('div','qual','BCA 课程：' + p.bca.join(' · ')));
+  return out;
 }
 function dateRanges(dates){
   const ranges = [];
@@ -994,69 +1155,101 @@ function drawLeaveCalendar(rows){
   selection.setAttribute('aria-live','polite');
   calendar.replaceChildren(head,grid,selection);
 }
+function rangeText([start, end]){
+  const year = sg().slice(0,4);
+  const across = start.slice(0,4) !== year || end.slice(0,4) !== year;
+  const show = iso => across ? fullDate(iso) : `${Number(iso.slice(5,7))}月${Number(iso.slice(8,10))}日`;
+  return start === end ? show(start) : show(start) + '—' + show(end);
+}
+function iconNode(icon){
+  const span = el('span');
+  span.setAttribute('aria-hidden','true');
+  span.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" focusable="false">' + ICON_PATH[icon] + '</svg>';
+  return span.firstChild;
+}
+/* 时间统一规则：连续全天合并，不连续分行；有时段的逐日写时段；跨年写年份。 */
+function leaveWhen(days, part){
+  const box = el('div','leave-when'), lines = el('div','lines');
+  const ranges = part ? [...new Set(days)].sort().map(day => [day, day]) : dateRanges(days);
+  for(const range of ranges){
+    const line = el('div','line', rangeText(range));
+    if(part) line.append(el('span','time', part.replace(/[–-]/g, '—')));
+    lines.append(line);
+  }
+  box.append(iconNode('calendar'), lines);
+  return box;
+}
 function drawLeave(list, rows){
   const people = new Map();
   for(const r of rows){
     const person = r.person_group || JSON.stringify([r.who,r.site,r.tc]);
-    if(!people.has(person)) people.set(person, {name:r.who, phones:new Set(), slots:new Map()});
+    if(!people.has(person)) people.set(person, {name:r.who, ref:r.who_ref || '', phones:new Set(), slots:new Map()});
     const entry = people.get(person);
     if(r.who_phone) entry.phones.add(r.who_phone);
+    if(!entry.ref && r.who_ref) entry.ref = r.who_ref;
     const slot = JSON.stringify([r.site,r.tc]);
-    if(!entry.slots.has(slot)) entry.slots.set(slot, {site:r.site,tc:r.tc,dates:new Map()});
-    const dates = entry.slots.get(slot).dates;
-    const status = JSON.stringify([r.part || '',!!r.pending,r.rep || '']);
-    if(!dates.has(status)) dates.set(status,{r,dates:[]});
-    dates.get(status).dates.push(r.date);
+    if(!entry.slots.has(slot)) entry.slots.set(slot, {site:r.site, tc:r.tc, crane:r.crane, dates:new Map()});
+    const groups = entry.slots.get(slot).dates;
+    const status = JSON.stringify([r.part || '', !!r.pending, r.rep || '']);
+    if(!groups.has(status)) groups.set(status, {r, dates:[]});
+    groups.get(status).dates.push(r.date);
   }
-  for(const {name,phones,slots} of people.values()){
+  for(const {name, ref, phones, slots} of people.values()){
     const box = el('article','person leave-person');
     const header = el('div','contact-line');
-    const heading=el('div');
-    heading.append(el('h3','',name));
-    if(info(name).full) heading.append(el('p','leave-full',info(name).full));
-    header.append(heading);
-    const dates = [];
-    const parts = new Set();
+    const all = [], parts = new Set();
     let pending = false;
     for(const slot of slots.values()){
       for(const group of slot.dates.values()){
-        dates.push(...group.dates);
+        all.push(...group.dates);
         if(group.r.part) parts.add(group.r.part);
         if(group.r.pending) pending = true;
       }
     }
-    const unique = [...new Set(dates)].sort();
-    const end = unique.at(-1) || '';
-    const returnDate = returnDateFor(name, end);
+    const unique = [...new Set(all)].sort();
+    const returnDate = returnDateFor(name, unique.at(-1) || '');
     const phone = phones.size === 1 ? [...phones][0] : '';
     const facts = {
       kind:'leave', today:sg(), dates:unique, pending, part:parts.size === 1 ? [...parts][0] : '',
       returnDate, returnSlots:returnDate ? dutySlots(name, returnDate) : [], phones:[...phones], reason:''
     };
-    heading.append(el('p','leave-full',leaveDateText(unique)));
-    header.append(contactActions({facts, phone, name, nation:recipientNation(name, phone)}));
+    header.append(JiaanPerson.identity(personFor(name, ref), {size:'lg', onOpen:ref ? () => showOperator(ref) : null}),
+      contactActions({facts, phone, name, nation:recipientNation(name, phone)}));
     box.append(header);
-    for(const {site,tc,dates:slotDates} of slots.values()){
-      const item = el('div','leave-item');
-      item.append(el('strong','',site + ' · ' + (tc || '塔吊待核')));
-      for(const {r,dates:days} of slotDates.values()){
-        const line = el('p','leave-dates',leaveDateText(days,r.part));
-        if(r.pending) line.append(el('span','tag','请假待确认'));
-        item.append(line);
-        if(r.rep){
-          const relief = el('div','contact-line');
-          relief.append(el('div','leave-relief', name + ' → ' + r.rep + (r.rep === '人员待核' ? '' : ' 顶班')));
-          if(r.rep !== '人员待核' && (!r.rep_phone || r.rep_phone !== phone)){
+    for(const {site, tc, crane, dates:groups} of slots.values()){
+      const item = el('section','leave-slot');
+      const known = site && site !== '工地待核';
+      item.append(el('h4', 'leave-slot-title' + (known ? '' : ' unknown'), known ? site : '受影响机位待确认'));
+      const first = [...groups.values()].flatMap(group => group.dates).sort()[0];
+      const shift = shiftLabel(shiftFor(first, site, tc), 'zh');
+      const meta = el('div','leave-slot-meta', [tc && !String(tc).includes('待核') ? tc : '塔吊待核', shift].filter(Boolean).join(' · '));
+      if(crane && !String(crane).includes('待核')) meta.append(chip(crane));
+      item.append(meta);
+      const ordered = [...groups.values()].sort((a, b) => [...a.dates].sort()[0].localeCompare([...b.dates].sort()[0]));
+      for(const {r, dates:days} of ordered){
+        const group = el('div','leave-group');
+        group.append(leaveWhen(days, r.part));
+        const states = el('div','status-row');
+        states.append(el('span', r.pending ? 'pill wait' : 'pill', r.pending ? '请假待确认' : '请假已登记'));
+        const hasRelief = r.rep && r.rep !== '人员待核';
+        states.append(el('span', hasRelief ? 'pill' : 'pill need', hasRelief ? '已排替班' : (r.rep ? '替班人员待核' : '替班未安排')));
+        group.append(states);
+        if(hasRelief){
+          const relief = el('div','relief-row');
+          relief.append(JiaanPerson.identity(personFor(r.rep, r.rep_ref), {size:'sm', role:'替班司机',
+            onOpen:r.rep_ref ? () => showOperator(r.rep_ref) : null}));
+          if(!r.rep_phone || r.rep_phone !== phone){
             const date = days.filter(day => day >= sg()).sort()[0] || [...days].sort()[0];
-            const facts = {
+            const duty = {
               kind:'duty', today:sg(), date, cover:true, covering:name,
               phones:r.rep_phone ? [r.rep_phone] : [],
               slots:[{site, tc, shift:shiftFor(date, site, tc) || r.part || ''}]
             };
-            relief.append(contactActions({facts, phone:r.rep_phone, name:r.rep, nation:recipientNation(r.rep, r.rep_phone)}));
+            relief.append(contactActions({facts:duty, phone:r.rep_phone, name:r.rep, nation:recipientNation(r.rep, r.rep_phone)}));
           }
-          item.append(relief);
+          group.append(relief);
         }
+        item.append(group);
       }
       box.append(item);
     }
