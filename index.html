@@ -16,7 +16,7 @@
 @media (prefers-color-scheme:dark){:root{--brand:#FF5054;--ground:#111214;--surface:#1A1C1F;--surface-2:#212429;--ink:#EDEEEF;--ink-soft:#A0A6AA;--ink-faint:#767C81;--rule:#2A2E33;--rule-soft:#22262A;--settled:#C3CACE;--settled-bg:#262A2E;--pending:#E0953F;--pending-bg:#2E2415}}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:var(--ground);color:var(--ink);font:17px/1.47 var(--sans);-webkit-font-smoothing:antialiased}
-.wrap{max-width:760px;margin:0 auto;padding:0 16px calc(105px + env(safe-area-inset-bottom,0px))}
+.wrap{max-width:760px;margin:0 auto;padding:0 12px calc(105px + env(safe-area-inset-bottom,0px))}
 .masthead{display:flex;align-items:center;gap:14px;padding:14px 0 6px}
 .masthead img{width:38px;height:38px;flex:none}
 .eyebrow{font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--brand);margin:0 0 4px}
@@ -57,9 +57,9 @@ h2 span{font-size:14px;font-weight:400;color:var(--ink-faint)}
 .site{background:var(--surface);border:1px solid var(--rule);border-radius:14px;box-shadow:var(--shadow);margin-top:10px;overflow:hidden}
 .site h3{margin:0;padding:10px 14px;font-size:17px;display:flex;justify-content:space-between;gap:8px;background:var(--surface-2)}
 .site h3 span{font-size:13px;font-weight:400;color:var(--ink-faint)}
-.slot{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px 10px;padding:9px 14px;border-top:1px solid var(--rule-soft)}
+.slot{display:flex;align-items:center;gap:6px;padding:6px 10px;border-top:1px solid var(--rule-soft)}
 .tc{flex:none;width:76px;font-weight:600;font-size:15px}
-.nm{flex:1 1 150px;min-width:0;overflow-wrap:break-word}
+.nm{flex:1;min-width:0;overflow-wrap:anywhere}
 .visible-note{margin:4px 0 0;color:var(--ink-soft);font-size:14px;line-height:1.35;overflow-wrap:anywhere}.visible-note:before{content:"备注";font-size:11px;font-weight:600;margin-right:6px;color:var(--pending)}
 .st{flex:none;font-size:13px;color:var(--ink-faint)}
 .slot.gap{background:color-mix(in srgb,var(--brand) 9%,transparent)}
@@ -67,7 +67,6 @@ h2 span{font-size:14px;font-weight:400;color:var(--ink-faint)}
 .slot.open .st,.slot.cover .st{color:var(--pending);font-weight:600}
 .slot.rest .nm,.slot.none .nm{color:var(--ink-faint)}
 .empty,.foot{color:var(--ink-faint);font-size:14px;text-align:center;margin-top:24px}
-.toast{position:fixed;z-index:20;left:16px;right:16px;bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--ground);border-radius:12px;padding:12px 14px;font-size:15px;text-align:center}
 .action{display:inline-flex;align-items:center;min-height:44px;padding:4px 10px;border:1px solid var(--rule);border-radius:9px;background:var(--surface);color:var(--brand);font:600 14px var(--sans);text-decoration:none;cursor:pointer}
 .person{padding:14px;margin-top:10px;border:1px solid var(--rule);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
 .person p strong{display:block;color:var(--ink);font-weight:600}.relief-group>h2{margin:20px 0 8px}#operatorTitle{margin:0;padding:0;border:0}.person h3{margin:0;font-size:18px;overflow-wrap:break-word}
@@ -88,7 +87,6 @@ button.identity-jump{font-weight:700}
 .directory-find{display:flex;align-items:center;gap:8px;font-size:14px}
 .directory-find input{flex:1;min-width:0}
 .person p,.hint{margin:6px 0;font-size:14px;color:var(--ink-soft)}
-.actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
 .chiptype{display:inline-block;font-size:12px;font-weight:600;line-height:18px;padding:0 6px;border-radius:5px;background:var(--surface-2);border:1px solid var(--rule);color:var(--ink);white-space:nowrap}
 .chiptype.unknown{color:var(--ink-faint);font-weight:400}
 .slot{align-items:center}
@@ -96,18 +94,32 @@ button.identity-jump{font-weight:700}
 .nm summary{list-style:none;cursor:pointer;font-weight:600}.nm summary::-webkit-details-marker{display:none}
 .nm summary small{color:var(--ink-faint);font-weight:400;margin-left:6px}
 .detail{font-size:13px;color:var(--ink-soft);line-height:1.4;margin-top:4px}
-.call{flex:none;min-width:48px;min-height:40px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--rule);border-radius:10px;background:var(--surface);color:var(--brand);font:600 14px var(--sans);text-decoration:none}
-.contact-actions{display:inline-flex;gap:5px;flex:0 0 auto}
-.contact-actions .call{padding:0 7px;font-size:12px}
-.slot .contact-actions{flex-direction:column;align-items:stretch}
+.icon-action{display:inline-grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:0;border-radius:10px;background:transparent;color:var(--ink-soft);text-decoration:none;cursor:pointer}
+.icon-action svg{width:21px;height:21px;pointer-events:none}
+.icon-action.whatsapp,.message-sheet .whatsapp{color:#17834d}
+@media (prefers-color-scheme:dark){.icon-action.whatsapp,.message-sheet .whatsapp{color:#25D366}}
+.icon-action:hover,.icon-action:focus-visible{background:var(--surface-2)}
+.contact-actions{display:flex;align-items:center;flex:0 0 auto}
+.contact-actions:empty{display:none}
+.contact-line,.coverage-summary{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.contact-line>div:first-child,.coverage-summary>div:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+.slot .st{display:block;margin-top:3px}
+.slot.coverage-slot .nm .chiptype{white-space:normal}
+.contact-actions .hint{max-width:7em;overflow-wrap:anywhere}
+.coverage-actions .action{border-color:var(--brand);color:var(--brand)}
+@media(max-width:520px){
+  .slot .tc{width:62px;font-size:14px}
+  .slot .tc .chiptype{width:fit-content;max-width:100%;white-space:normal}
+  .slot .avatar{display:none}
+  .slot .name-row{display:block}
+  .slot .flag{min-height:24px;min-width:32px;padding:0;font-size:16px;text-align:left}
+  .slot .identity .display-name,.slot .legal{overflow-wrap:anywhere}
+}
 .relief-heading{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
-.person .line{align-items:flex-start}
 .who{color:var(--ink)}
-.line{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}
-.line .state{margin:0}
 .need{margin-top:3px;font-size:14px;color:var(--ink-soft)}
 .coverage-day{margin-top:14px;padding:12px;border:1px solid var(--rule);border-radius:15px;background:var(--surface-2)}
-.coverage-day h2{margin:0 0 10px;color:var(--ink);border-color:var(--rule)}
+.coverage-day h2{margin:0;color:var(--ink);border-color:var(--rule)}
 .coverage-day h3{font-size:15px;margin:10px 0 6px}
 .coverage-day .site h4{margin:0;padding:10px 14px;font-size:15px;background:var(--surface-2)}
 .coverage-day .empty{margin:10px 0;text-align:left}
@@ -116,12 +128,11 @@ button.identity-jump{font-weight:700}
 .coverage-jump{display:flex;align-items:center;gap:6px}
 .coverage-jump button{flex:0 0 auto}
 .date-choice{display:flex;align-items:center;gap:6px;min-width:0;margin-left:auto;font-size:13px}
-.date-choice input{max-width:100%;min-width:0;min-height:44px;padding:4px 6px;border:1px solid var(--rule);border-radius:9px;background:var(--surface);color:var(--ink);font:inherit}
+.date-choice input{max-width:100%;min-width:0;min-height:44px;padding:4px 6px;border:1px solid var(--rule);border-radius:9px;background:var(--surface);color:var(--ink);font:16px var(--sans)}
 .coverage-slot .action,.coverage-card .action{white-space:nowrap}
 .coverage-card .who{font-weight:600;font-size:16px}
-.leave-person>.line{margin:0;flex-direction:column;align-items:stretch}
-.leave-person>.line .actions{margin-top:8px}
-.leave-dates small{display:block;color:var(--ink-soft);font-size:13px}
+.leave-person .contact-line{margin:0}
+.leave-relief{color:var(--ink);font-size:14px;font-weight:600;overflow-wrap:anywhere}
 .leave-calendar{margin:10px 0 14px;padding:10px;border:1px solid var(--rule);border-radius:14px;background:var(--surface)}
 .calendar-head{display:grid;grid-template-columns:auto 1fr auto auto;gap:6px;align-items:center;margin-bottom:6px}
 .calendar-head strong{text-align:center;font-size:16px}
@@ -142,13 +153,29 @@ button.identity-jump{font-weight:700}
 .site-heading{align-items:center}
 .site-heading .site-tools{display:flex;align-items:center;gap:7px;flex:none}
 .site-heading .site-tools>span{white-space:nowrap}
+.site-heading .site-gap{color:var(--brand);font-weight:600}
 .site-heading .site-name{flex:1;min-width:0;color:inherit;font:inherit;text-decoration:none}
-.site-heading .nav-link{min-height:40px;width:42px;justify-content:center}
-.nav-arrow{display:block;transform:rotate(-36deg);font-size:21px!important;color:var(--brand)!important}
+.site-heading .site-name{overflow-wrap:anywhere}
+.site-name summary{cursor:pointer}
+.site-name .detail{font-weight:400}
 .leave-item{border-top:1px solid var(--rule-soft);margin-top:9px;padding-top:8px}
 .leave-item p{margin:3px 0;font-size:14px}
 .leave-item .tag{margin-left:5px}
-.scene-choice{min-height:40px;max-width:8.6em;padding:0 4px;border:1px solid var(--rule);border-radius:9px;background:var(--surface);color:var(--ink);font:600 12px var(--sans)}
+.message-sheet{position:fixed;inset:auto 0 0;width:min(100%,520px);max-width:100%;max-height:90dvh;margin:0 auto;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));border:0;border-radius:18px 18px 0 0;background:var(--surface);color:var(--ink);box-shadow:0 -8px 35px rgba(17,17,17,.18);overflow:auto}
+.message-sheet::backdrop{background:rgba(17,17,17,.45)}
+body:has(.message-sheet[open]){overflow:hidden}
+.message-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.message-heading h2{margin:0;padding:0;border:0;overflow-wrap:anywhere}
+.message-sheet #messageBody{display:grid;gap:12px;margin-top:10px}
+.message-choices,.message-buttons{display:flex;flex-wrap:wrap;gap:8px}
+.message-buttons .action{color:var(--ink)}
+.message-buttons .whatsapp{border-color:currentColor}
+.message-choices label{display:grid;gap:3px;flex:1;min-width:0;color:var(--ink-soft);font-size:13px}
+.scene-choice{width:100%;min-height:44px;padding:0 8px;border:1px solid var(--rule);border-radius:9px;background:var(--surface);color:var(--ink);font:16px var(--sans)}
+.message-preview{margin:0;padding:12px;border-radius:10px;background:var(--surface-2);font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}
+.message-status{margin:0;color:var(--ink-soft);font-size:14px}
+.message-status:empty{display:none}
+.action:disabled{opacity:.45;cursor:default}
 .ask-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0;padding:8px 10px;border:1px solid var(--rule);border-radius:12px;background:var(--surface)}
 .release{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(17,17,17,.5)}
 .release-card{width:min(420px,100%);max-height:min(78vh,560px);display:flex;flex-direction:column;overflow:hidden;background:var(--surface);color:var(--ink);border-radius:16px;padding:16px 16px 12px;box-shadow:0 12px 36px rgba(17,17,17,.28)}
@@ -208,7 +235,11 @@ button.identity-jump{font-weight:700}
     <button class="release-go" id="releaseClose" type="button"></button>
   </div>
 </section>
-<div class="toast" id="toast" hidden></div>
+<dialog class="message-sheet" id="messageSheet" aria-labelledby="messageTitle">
+  <div class="message-heading"><h2 id="messageTitle">消息预览</h2><form method="dialog"><button class="action" type="submit" autofocus>关闭</button></form></div>
+  <div id="messageBody"></div>
+  <p class="message-status" id="messageStatus" role="status"></p>
+</dialog>
 <script>
 (function(){
 const $ = id => document.getElementById(id);
@@ -233,8 +264,6 @@ function dayName(iso){
   const year = iso.slice(0,4)!==t.slice(0,4) ? iso.slice(0,4)+'年' : '';
   return `${head}${year}${d.getUTCMonth()+1}月${d.getUTCDate()}日 周${'日一二三四五六'[d.getUTCDay()]}`;
 }
-let toastTimer;
-function toast(t){$('toast').textContent=t; $('toast').hidden=false; clearTimeout(toastTimer); toastTimer=setTimeout(()=>$('toast').hidden=true, 3500);}
 /* COMPOSE_START */
 function isoPlus(iso, n) {
   const d = new Date(iso + 'T00:00:00Z');
@@ -481,12 +510,8 @@ function releaseNotice(record, seen){
   return {popup, current, history, seen: read, unread};
 }
 /* RELEASES_END */
-const RELEASE_RECORD = {"page":"leave","entries":[{"version":"2026.11.28.4","date":"2026-11-28","notice":"major","kind":"feature","added":{"zh":["同一天的发布有独立版本号。"],"en":["Each release has a distinct version, including same-day updates."]},"improved":{"zh":["首次打开显示页面功能。之后会提醒仍未读的重要更新。"],"en":["The first visit introduces the page. Later visits show missed important updates."]},"fixes":{"zh":["小修复会保留在历史中，重要更新仍可收到提醒。"],"en":["Routine fixes stay in history and no longer suppress important updates."]},"removed":{"zh":[],"en":[]},"highlights":{"zh":["查看今日排班、待替班、休假和司机名册。","逐条选择通知语言，再复制或打开 WhatsApp 草稿。"],"en":["See the schedule, coverage, leave and drivers.","Choose the language for each draft before copying or opening WhatsApp."]}},{"version":"2026.11.28.2","date":"2026-11-28","notice":"fix","kind":"feature","added":{"zh":[],"en":[]},"improved":{"zh":["调度操作、导航与公告统一为中文。"],"en":["The dispatch interface and notices use Chinese."]},"fixes":{"zh":["通知按收件人提供默认语言，复制与 WhatsApp 草稿一致。"],"en":["Message language follows the recipient. Copy and WhatsApp agree."]},"removed":{"zh":[],"en":[]},"highlights":{"zh":["查看排班、待替班、休假和司机名册；每条通知可单独换语言。"],"en":["View schedules, coverage, leave and drivers. Each draft can use either language."]}},{"version":"2026.11.28","date":"2026-11-28","notice":"major","kind":"feature","added":{"zh":["第四页改为司机名册","已核实的国籍显示在姓名右边，点国旗可以看到国家名称","排班和休假的消息按当天的情况生成，默认是英文"],"en":["The fourth page is now Operator Directory","A checked nationality shows beside the name. Tap the flag to read the country","Schedule and leave messages follow the day. English is the default"]},"improved":{"zh":["排班行以常用称呼和头像为主，证件姓名放在下面","没有照片时显示姓名首字母","国籍没核实的，不显示国旗"],"en":["A shift row leads with the everyday name and initials. The document name sits underneath","A person without a photo gets initials","No flag appears unless the nationality is checked"]},"fixes":{"zh":[],"en":[]},"removed":{"zh":[],"en":[]},"highlights":{"zh":["今日排班、待替班、休假记录、司机名册","待替班可以找人，或复制英文消息","国籍只用来认出是谁，不改变排班顺序","有已核号码时可以打电话或发 WhatsApp"],"en":["Schedule, coverage, leave, and the operator directory","Coverage can find a driver, or copy an English message","Nationality is only for recognition. It does not change who is assigned","A checked number can call or open WhatsApp"]}},{"version":"2026.11.27","date":"2026-11-27","notice":"major","kind":"feature","added":{"zh":["司机分成 S Pass、本地司机、替班司机","工地有确认坐标时，点工地名或导航，打开苹果地图驾车路线"],"en":["Drivers are grouped into S Pass, local, and relief","A confirmed site location opens Apple Maps driving directions"]},"improved":{"zh":["没有确认坐标的工地不再打开错误地点"],"en":["A site without a confirmed location no longer opens the wrong place"]},"fixes":{"zh":[],"en":[]},"removed":{"zh":[],"en":[]},"highlights":{"zh":["今日排班、待替班、休假记录、司机信息库","待替班可以找人，或复制英文邀班","休假可以按日历看即将到来和本月已过的日期","有已核号码时可以打电话或发 WhatsApp"],"en":["Schedule, coverage, leave, and drivers","Coverage can find a driver, or copy an English request","Leave can be checked on a calendar for coming dates and earlier this month","A checked number can call or open WhatsApp"]}}]};
+const RELEASE_RECORD = {"page":"leave","entries":[{"version":"2026.11.29.15","date":"2026-11-29","notice":"major","kind":"feature","added":{"zh":["点消息图标可预览、切换语言和场景、复制，或打开 WhatsApp 草稿。"],"en":["Tap the message icon to preview, change the language or scenario, copy, or open a WhatsApp draft."]},"improved":{"zh":["电话、消息、WhatsApp 和导航改为右侧图标，排班与休假名单更易扫读。"],"en":["Call, message, WhatsApp and directions now use compact icons beside the relevant row."]},"fixes":{"zh":[],"en":[]},"removed":{"zh":[],"en":[]},"highlights":{"zh":["查看排班、待替班、休假和司机名册，按需打开联系操作。"],"en":["Check schedules, coverage, leave and the driver directory, with contact actions beside each row."]}},{"version":"2026.11.28.4","date":"2026-11-28","notice":"major","kind":"feature","added":{"zh":["同一天的发布有独立版本号。"],"en":["Each release has a distinct version, including same-day updates."]},"improved":{"zh":["首次打开显示页面功能。之后会提醒仍未读的重要更新。"],"en":["The first visit introduces the page. Later visits show missed important updates."]},"fixes":{"zh":["小修复会保留在历史中，重要更新仍可收到提醒。"],"en":["Routine fixes stay in history and no longer suppress important updates."]},"removed":{"zh":[],"en":[]},"highlights":{"zh":["查看今日排班、待替班、休假和司机名册。","逐条选择通知语言，再复制或打开 WhatsApp 草稿。"],"en":["See the schedule, coverage, leave and drivers.","Choose the language for each draft before copying or opening WhatsApp."]}},{"version":"2026.11.28.2","date":"2026-11-28","notice":"fix","kind":"feature","added":{"zh":[],"en":[]},"improved":{"zh":["调度操作、导航与公告统一为中文。"],"en":["The dispatch interface and notices use Chinese."]},"fixes":{"zh":["通知按收件人提供默认语言，复制与 WhatsApp 草稿一致。"],"en":["Message language follows the recipient. Copy and WhatsApp agree."]},"removed":{"zh":[],"en":[]},"highlights":{"zh":["查看排班、待替班、休假和司机名册；每条通知可单独换语言。"],"en":["View schedules, coverage, leave and drivers. Each draft can use either language."]}},{"version":"2026.11.28","date":"2026-11-28","notice":"major","kind":"feature","added":{"zh":["第四页改为司机名册","已核实的国籍显示在姓名右边，点国旗可以看到国家名称","排班和休假的消息按当天的情况生成，默认是英文"],"en":["The fourth page is now Operator Directory","A checked nationality shows beside the name. Tap the flag to read the country","Schedule and leave messages follow the day. English is the default"]},"improved":{"zh":["排班行以常用称呼和头像为主，证件姓名放在下面","没有照片时显示姓名首字母","国籍没核实的，不显示国旗"],"en":["A shift row leads with the everyday name and initials. The document name sits underneath","A person without a photo gets initials","No flag appears unless the nationality is checked"]},"fixes":{"zh":[],"en":[]},"removed":{"zh":[],"en":[]},"highlights":{"zh":["今日排班、待替班、休假记录、司机名册","待替班可以找人，或复制英文消息","国籍只用来认出是谁，不改变排班顺序","有已核号码时可以打电话或发 WhatsApp"],"en":["Schedule, coverage, leave, and the operator directory","Coverage can find a driver, or copy an English message","Nationality is only for recognition. It does not change who is assigned","A checked number can call or open WhatsApp"]}},{"version":"2026.11.27","date":"2026-11-27","notice":"major","kind":"feature","added":{"zh":["司机分成 S Pass、本地司机、替班司机","工地有确认坐标时，点工地名或导航，打开苹果地图驾车路线"],"en":["Drivers are grouped into S Pass, local, and relief","A confirmed site location opens Apple Maps driving directions"]},"improved":{"zh":["没有确认坐标的工地不再打开错误地点"],"en":["A site without a confirmed location no longer opens the wrong place"]},"fixes":{"zh":[],"en":[]},"removed":{"zh":[],"en":[]},"highlights":{"zh":["今日排班、待替班、休假记录、司机信息库","待替班可以找人，或复制英文邀班","休假可以按日历看即将到来和本月已过的日期","有已核号码时可以打电话或发 WhatsApp"],"en":["Schedule, coverage, leave, and drivers","Coverage can find a driver, or copy an English request","Leave can be checked on a calendar for coming dates and earlier this month","A checked number can call or open WhatsApp"]}}]};
 const SCENE_LABEL = {arrival:'到岗', upcoming:'上岗安排', 'relief-set':'替班已定', 'relief-ask':'找替班', 'leave-before':'休假前', 'leave-during':'休假中', 'leave-sick':'病假', 'leave-return':'返岗', 'site-notice':'现场通知'};
-async function copyText(text){
-  try{ await navigator.clipboard.writeText(text); toast('已复制'); }
-  catch(e){ prompt('复制', text); }
-}
 function messageLanguage(kind, nation){
   return kind === 'notice' || nation === 'CN' ? 'zh' : 'en';
 }
@@ -495,82 +520,123 @@ function recipientNation(name, phone){
     person.name === name && (!phone || person.phone === phone));
   return matches.length === 1 ? matches[0].nation : '';
 }
-function composerActions(facts, phone, personName, nation){
-  let language = messageLanguage(facts.kind, nation);
-  const scenes = applicableScenes(facts);
-  if(!scenes.length){
-    const blocked = composeMessage(facts, detectScene(facts), 'zh');
-    return el('p','hint', blocked.reason);
+function messageChoice(label, options, value, change){
+  const field = el('label','',label), select = el('select','scene-choice');
+  for(const [id, text] of options){
+    const option = el('option','',text);
+    option.value = id;
+    select.append(option);
   }
-  let scene = scenes.includes(detectScene(facts)) ? detectScene(facts) : scenes[0];
-  const box = el('div','actions');
-  const current = () => composeMessage(facts, scene, language);
+  select.value = value;
+  select.onchange = () => change(select.value);
+  field.append(select);
+  return field;
+}
+function openMessage(facts, phone, name, scenes, scene, language){
+  const sheet = $('messageSheet'), body = $('messageBody'), status = $('messageStatus');
+  $('messageTitle').textContent = name ? '消息预览 · ' + name : '消息预览';
+  body.replaceChildren();
+  const choices = el('div','message-choices');
   if(scenes.length > 1){
-    const select = document.createElement('select');
-    select.className = 'scene-choice';
-    select.setAttribute('aria-label', '沟通场景');
-    for(const id of scenes){
-      const option = document.createElement('option');
-      option.value = id; option.textContent = SCENE_LABEL[id];
-      if(id === scene) option.selected = true;
-      select.append(option);
-    }
-    select.onchange = () => { scene = select.value; refreshWa(); };
-    box.append(select);
+    choices.append(messageChoice('沟通场景', scenes.map(id => [id, SCENE_LABEL[id]]), scene, value => {
+      scene = value;
+      refresh();
+    }));
   }
-  const languageChoice = document.createElement('select');
-  languageChoice.className = 'scene-choice';
-  languageChoice.setAttribute('aria-label', '本条通知语言');
-  for(const [value, label] of [['zh', '中文消息'], ['en', '英文消息']]){
-    const option = document.createElement('option');
-    option.value = value;
-    option.textContent = label;
-    languageChoice.append(option);
-  }
-  languageChoice.value = language;
-  languageChoice.onchange = () => { language = languageChoice.value; refreshWa(); };
-  box.append(languageChoice);
-  box.append(action('复制消息', () => {
-    const msg = current();
-    if(!msg.ok){ toast(composeMessage(facts, scene, 'zh').reason); return; }
-    copyText(msg.text);
+  choices.append(messageChoice('本条通知语言', [['zh','中文消息'],['en','英文消息']], language, value => {
+    language = value;
+    refresh();
   }));
-  let wa;
-  function refreshWa(){
-    if(!wa || !phone) return;
-    const msg = current();
-    const url = new URL('https://wa.me/' + String(phone).replace(/\D/g, ''));
-    if(msg.ok) url.searchParams.set('text', msg.text);
-    wa.href = url.href;
+  const preview = el('p','message-preview');
+  preview.setAttribute('aria-live','polite');
+  const copy = action('复制消息', async () => {
+    const msg = composeMessage(facts, scene, language);
+    if(!msg.ok) return;
+    try{
+      await navigator.clipboard.writeText(msg.text);
+      if(sheet.open && body.contains(preview)) status.textContent = '已复制';
+    } catch(e){
+      if(sheet.open && body.contains(preview)) prompt('复制', msg.text);
+    }
+  });
+  const buttons = el('div','message-buttons');
+  buttons.append(copy);
+  const wa = phone ? externalAction('action whatsapp', 'WhatsApp', '') : null;
+  if(wa) buttons.append(wa);
+  function refresh(){
+    const msg = composeMessage(facts, scene, language);
+    preview.textContent = msg.ok ? msg.text : composeMessage(facts, scene, 'zh').reason;
+    status.textContent = '';
+    copy.disabled = !msg.ok;
+    if(wa){
+      wa.hidden = !msg.ok;
+      if(msg.ok) wa.href = whatsappUrl(phone, msg.text);
+      else wa.removeAttribute('href');
+    }
   }
+  body.append(choices, preview, buttons);
+  refresh();
+  sheet.showModal();
+}
+const ICON_PATH = {
+  phone:'<path d="M7 3H4a1 1 0 0 0-1 1c0 9.4 7.6 17 17 17a1 1 0 0 0 1-1v-3l-5-2-1.8 2a14 14 0 0 1-7.2-7.2L9 8 7 3Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>',
+  message:'<path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6 3V6a2 2 0 0 1 2-2Zm2 5h10M7 13h7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
+  navigation:'<path d="m21 3-6.8 18-3.3-7.9L3 9.8 21 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+  // WhatsApp brand mark from Simple Icons.
+  whatsapp:'<path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>'
+};
+function iconAction(node, icon, label){
+  node.classList.add('icon-action', icon);
+  node.setAttribute('aria-label', label);
+  node.title = label;
+  node.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">' + ICON_PATH[icon] + '</svg>';
+  return node;
+}
+function externalAction(cls, label, href){
+  const link = el('a', cls, label);
+  if(href) link.href = href;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  return link;
+}
+function whatsappUrl(phone, text){
+  const url = new URL('https://wa.me/' + phone.replace(/\D/g,''));
+  if(text) url.searchParams.set('text', text);
+  return url.href;
+}
+function contactActions({phone, name = '', facts, nation, navigation} = {}){
+  const actions = el('div','contact-actions');
   if(phone){
-    wa = whatsappLink(phone, 'WhatsApp');
-    if(personName) wa.setAttribute('aria-label', 'WhatsApp ' + personName);
-    wa.addEventListener('click', event => {
-      const msg = current();
-      if(!msg.ok){ event.preventDefault(); toast(composeMessage(facts, scene, 'zh').reason); return; }
-      const url = new URL(wa.href);
-      url.searchParams.set('text', msg.text);
-      wa.href = url.href;
-    });
-    refreshWa();
-    box.append(wa);
+    const call = el('a');
+    call.href = 'tel:' + phone.replace(/[^\d+]/g, '');
+    actions.append(iconAction(call, 'phone', '打电话给' + name));
   }
-  return box;
+  let draft;
+  if(facts){
+    const scenes = applicableScenes(facts), detected = detectScene(facts);
+    const scene = scenes.includes(detected) ? detected : (scenes[0] || detected);
+    const language = messageLanguage(facts.kind, nation);
+    draft = composeMessage(facts, scene, language);
+    if(scenes.length || draft.ok){
+      const message = el('button');
+      message.type = 'button';
+      message.onclick = () => openMessage(facts, phone, name, scenes, scene, language);
+      actions.append(iconAction(message, 'message', name ? '消息 · ' + name : '消息'));
+    } else {
+      actions.append(el('span','hint',composeMessage(facts, scene, 'zh').reason));
+    }
+  }
+  if(phone && (!draft || draft.ok)){
+    const wa = externalAction('', '', whatsappUrl(phone, draft?.text));
+    actions.append(iconAction(wa, 'whatsapp', 'WhatsApp ' + name));
+  }
+  if(navigation) actions.append(navigationLink(navigation));
+  return actions;
 }
 function action(label, run){
   const b = el('button','action',label); b.type = 'button'; b.onclick = run; return b;
 }
 function chip(text){ return el('span', 'chiptype' + (text.includes('待核') ? ' unknown' : ''), text); }
-function whatsappLink(phone, label='WhatsApp', message=''){
-  const link = el('a','call',label);
-  const url = new URL('https://wa.me/' + phone.replace(/\D/g,''));
-  if(message) url.searchParams.set('text',message);
-  link.href = url.href;
-  link.target = '_blank';
-  link.rel = 'noopener noreferrer';
-  return link;
-}
 const info = name => (data.people || {})[name] || {full:'', types:[], certificates:[]};
 const pretty = phone => phone.replace(/^\+65(\d{4})(\d{4})$/, '+65 $1 $2');
 function details(name, phone, note){
@@ -588,7 +654,10 @@ function coverageCard(r){
   if(r.pending) who.append(el('span','tag','请假待确认'));
   const site = el('div','need',`${r.site} · ${r.tc || '塔吊待核'} `);
   site.append(chip(r.crane));
-  b.append(who, site, coverageActions(r));
+  const summary = el('div','coverage-summary'), content = el('div');
+  content.append(who, site);
+  summary.append(content, coverageActions(r));
+  b.append(summary);
   c.append(b);
   return c;
 }
@@ -635,8 +704,9 @@ function reliefFacts(row){
     phones:row.who_phone ? [row.who_phone] : []};
 }
 function coverageActions(row){
-  const actions = el('div','actions');
-  actions.append(action('找人', () => findRelief(row)), composerActions(reliefFacts(row), '', ''));
+  const actions = contactActions({facts:reliefFacts(row)});
+  actions.classList.add('coverage-actions');
+  actions.prepend(action('找人', () => findRelief(row)));
   return actions;
 }
 function jumpDriverGroup(group){
@@ -838,22 +908,17 @@ function drawOperators(list){
     for(const p of groupPeople){
       const box = el('article','person');
       if(p.ref) box.id = 'op-' + p.ref;
-      box.append(identityBlock(p, false));
+      const header = el('div','contact-line');
+      const factsForAsk = ask ? {kind:'relief-ask', today:sg(), date:ask.date, site:ask.site, tc:ask.tc,
+        shift:ask.shift, navigation:ask.navigation, phones:p.phone ? [p.phone] : []} : undefined;
+      header.append(identityBlock(p, false), contactActions({phone:p.phone, name:p.name, facts:factsForAsk, nation:p.nation}));
       const types = el('div','type-row');
       for(const type of p.types) if(labels[type]) types.append(chip(labels[type]));
       if(!types.childElementCount) types.append(el('span','detail','机型未登记'));
       const facts = el('div','facts');
       if(p.area) facts.append(el('div','detail','居住地区：' + p.area));
       for(const cert of p.certificates || []) facts.append(el('div','detail', cert));
-      const actions = el('div','actions');
-      if(p.phone){
-        const call = el('a','call', '电话');
-        call.href = 'tel:' + p.phone.replace(/[^\d+]/g, '');
-        call.setAttribute('aria-label', '打电话给' + (p.name || ''));
-        actions.append(call, whatsappLink(p.phone));
-      }
-      if(ask) actions.append(composerActions({kind:'relief-ask', today:sg(), date:ask.date, site:ask.site, tc:ask.tc, shift:ask.shift, navigation:ask.navigation, phones:p.phone ? [p.phone] : []}, p.phone || '', p.name, p.nation));
-      box.append(types, facts, actions);
+      box.append(header, types, facts);
       section.append(box);
     }
     if(!groupPeople.length) section.append(el('p','empty','本组暂无记录。'));
@@ -945,7 +1010,7 @@ function drawLeave(list, rows){
   }
   for(const {name,phones,slots} of people.values()){
     const box = el('article','person leave-person');
-    const header = el('div','line');
+    const header = el('div','contact-line');
     const heading=el('div');
     heading.append(el('h3','',name));
     if(info(name).full) heading.append(el('p','leave-full',info(name).full));
@@ -964,10 +1029,12 @@ function drawLeave(list, rows){
     const end = unique.at(-1) || '';
     const returnDate = returnDateFor(name, end);
     const phone = phones.size === 1 ? [...phones][0] : '';
-    header.append(composerActions({
+    const facts = {
       kind:'leave', today:sg(), dates:unique, pending, part:parts.size === 1 ? [...parts][0] : '',
       returnDate, returnSlots:returnDate ? dutySlots(name, returnDate) : [], phones:[...phones], reason:''
-    }, phone, name, recipientNation(name, phone)));
+    };
+    heading.append(el('p','leave-full',leaveDateText(unique)));
+    header.append(contactActions({facts, phone, name, nation:recipientNation(name, phone)}));
     box.append(header);
     for(const {site,tc,dates:slotDates} of slots.values()){
       const item = el('div','leave-item');
@@ -975,16 +1042,21 @@ function drawLeave(list, rows){
       for(const {r,dates:days} of slotDates.values()){
         const line = el('p','leave-dates',leaveDateText(days,r.part));
         if(r.pending) line.append(el('span','tag','请假待确认'));
-        if(r.rep) line.append(el('small','',r.rep+' 顶班'));
-        if(r.rep && r.rep !== '人员待核' && r.rep_phone !== phone){
-          const date = days.filter(day => day >= sg()).sort()[0] || [...days].sort()[0];
-          item.append(composerActions({
-            kind:'duty', today:sg(), date, cover:true, covering:name,
-            phones:r.rep_phone ? [r.rep_phone] : [],
-            slots:[{site, tc, shift:shiftFor(date, site, tc) || r.part || ''}]
-          }, r.rep_phone || '', r.rep, recipientNation(r.rep, r.rep_phone)));
-        }
         item.append(line);
+        if(r.rep){
+          const relief = el('div','contact-line');
+          relief.append(el('div','leave-relief', name + ' → ' + r.rep + (r.rep === '人员待核' ? '' : ' 顶班')));
+          if(r.rep !== '人员待核' && (!r.rep_phone || r.rep_phone !== phone)){
+            const date = days.filter(day => day >= sg()).sort()[0] || [...days].sort()[0];
+            const facts = {
+              kind:'duty', today:sg(), date, cover:true, covering:name,
+              phones:r.rep_phone ? [r.rep_phone] : [],
+              slots:[{site, tc, shift:shiftFor(date, site, tc) || r.part || ''}]
+            };
+            relief.append(contactActions({facts, phone:r.rep_phone, name:r.rep, nation:recipientNation(r.rep, r.rep_phone)}));
+          }
+          item.append(relief);
+        }
       }
       box.append(item);
     }
@@ -998,14 +1070,16 @@ function drawCoverage(list, dates, gaps){
     const open = openSlots(date);
     const block = el('section','coverage-day');
     block.id = 'coverage-' + date;
-    block.append(el('h2','',dayName(date)));
-    if(leave.length || open.length) block.append(composerActions({
+    const heading = el('div','coverage-summary');
+    heading.append(el('h2','',dayName(date)));
+    if(leave.length || open.length) heading.append(contactActions({name:'待替班汇总', facts:{
       kind:'notice', today:sg(), date, phones:[],
       items:[
         ...leave.map(row => ({site:row.site, tc:row.tc, shift:row.part || shiftFor(date, row.site, row.tc), who:row.who, pending:!!row.pending})),
         ...open.map(row => ({site:row.site, tc:row.tc, shift:row.shift || ''}))
       ]
-    }, '', ''));
+    }}));
+    block.append(heading);
     if(leave.length){
       block.append(el('h3','',`待替班 ${leave.length}`));
       for(const row of leave) block.append(coverageCard(row));
@@ -1034,15 +1108,10 @@ function mapsUrl(destination){
   return 'https://maps.apple.com/?daddr=' + destination + '&dirflg=d';
 }
 function navigationLink(site){
-  const link = el('a','action nav-link');
-  const icon = el('span','nav-arrow','➤');
-  icon.setAttribute('aria-hidden','true');
-  link.append(icon);
+  const link = el('a','nav-link');
   link.href = mapsUrl(site.navigation);
   link.rel = 'noopener noreferrer';
-  link.setAttribute('aria-label', '用 Apple Maps 导航到' + site.site);
-  link.title = '导航到' + site.site;
-  return link;
+  return iconAction(link, 'navigation', '用 Apple Maps 导航到' + site.site);
 }
 function slotRow(x, date, site){
   const row = el('div','slot ' + x.state), tc = el('div','tc', `${x.tc}${x.shift ? ' '+x.shift : ''}`);
@@ -1053,20 +1122,15 @@ function slotRow(x, date, site){
     const note = rosterNote(x.note);
     if(note) nm.append(el('p','legal', note));
   } else nm.textContent = x.state==='none' ? '—' : x.state==='open' ? '？' : '';
+  if(LABEL[x.state]) nm.append(el('span','st', LABEL[x.state]));
+  row.append(tc, nm);
   if(x.name && x.name !== '人员待核' && (x.state === 'ok' || x.state === 'cover')){
     const slots = dutySlots(x.name, date);
-    nm.append(composerActions({
+    const facts = {
       kind:'duty', today:sg(), date, cover:x.state === 'cover', phones:x.phone ? [x.phone] : [],
       slots:slots.length ? slots : [{site, tc:x.tc, shift:x.shift}]
-    }, x.phone || '', x.name, x.nation));
-  }
-  row.append(tc, nm);
-  if(LABEL[x.state]) row.append(el('span','st', LABEL[x.state]));
-  if(x.phone && (x.state === 'ok' || x.state === 'cover')){
-    const call = el('a','call', '电话');
-    call.href = 'tel:' + x.phone.replace(/[^\d+]/g, '');
-    call.setAttribute('aria-label', '打电话给' + (x.name || ''));
-    row.append(call);
+    };
+    row.append(contactActions({facts, phone:x.phone, name:x.name, nation:x.nation}));
   }
   return row;
 }
@@ -1095,11 +1159,14 @@ function drawToday(list){
       name.rel = 'noopener noreferrer';
       name.setAttribute('aria-label', '用 Apple Maps 导航到' + s.site);
       h.append(name);
-    } else h.append(document.createTextNode(s.site));
+    } else {
+      const details = el('details','site-name');
+      details.append(el('summary','',s.site), el('div','detail','位置待核'));
+      h.append(details);
+    }
     const tools = el('span','site-tools'), n = s.slots.filter(x=>x.state==='gap').length;
-    if(s.rest || n) tools.append(el('span','', s.rest ? '工地休' : `待替班 ${n}`));
-    if(s.navigation) tools.append(navigationLink(s));
-    else tools.append(el('span','','位置待核'));
+    if(s.rest || n) tools.append(el('span',s.rest ? '' : 'site-gap', s.rest ? '工地休' : `待替班 ${n}`));
+    if(s.navigation) tools.append(contactActions({navigation:s}));
     h.append(tools);
     box.append(h);
     for(const x of s.slots) box.append(slotRow(x, d.date, s.site));
