@@ -278,7 +278,7 @@ textarea.message-preview{width:100%;min-height:118px;border:1px solid var(--rule
     <p class="foot" id="foot"></p>
     <nav class="tabs" aria-label="调度页面"><div class="tab-inner">
       <button class="chip" id="tToday" type="button">今日排班</button>
-      <button class="chip" id="tGap" type="button">待替班<span class="badge" id="nGap" hidden></span></button>
+      <button class="chip" id="tGap" type="button">替班<span class="badge" id="nGap" hidden></span></button>
       <button class="chip" id="tLeave" type="button">休假记录</button>
       <button class="chip" id="tOperators" type="button">司机名册</button>
     </div></nav>
@@ -574,7 +574,7 @@ function releaseNotice(record, seen){
   return {popup, current, history, seen: read, unread};
 }
 /* RELEASES_END */
-const RELEASE_RECORD = {"page":"leave","entries":[{"version":"2026.11.30.7","date":"2026-11-30","notice":"fix","kind":"feature","added":{"zh":[],"en":[]},"improved":{"zh":[],"en":[]},"fixes":{"zh":["待替班只统计已确认需要补人的机位。排班未填标为待核。"],"en":["Coverage counts confirmed relief needs. Unfilled schedule entries are marked for review."]},"removed":{"zh":[],"en":[]},"highlights":{"zh":[],"en":[]}},{"version":"2026.11.30.6","date":"2026-11-30","notice":"fix","kind":"feature","added":{"zh":[],"en":[]},"improved":{"zh":[],"en":[]},"fixes":{"zh":["待替班默认显示今明两天，并分别列出休假待替班和没排人的机位。选日历可查看其他日期。"],"en":["Coverage defaults to today and tomorrow and distinguishes leave cover from unassigned posts. Use the calendar to view another day."]},"removed":{"zh":[],"en":[]},"highlights":{"zh":[],"en":[]}},{"version":"2026.11.30.4","date":"2026-11-30","notice":"major","kind":"feature","added":{"zh":["司机名册显示默认派工（按排班规律，有才显示）。","更多司机显示真实头像。"],"en":["The driver directory shows each driver's usual post when the roster pattern has one.","More drivers now show their photo."]},"improved":{"zh":["机型统一用现场叫法：俯仰、平桥，两种都能开写「俯仰＋平桥」。","名册资质精简为一行：能开什么 · 证到哪天。"],"en":["Crane types now use the site terms: 俯仰 (luffing) and 平桥 (saddle); drivers licensed for both show 俯仰＋平桥.","Driver qualifications are now one line: crane types and licence expiry."]},"fixes":{"zh":[],"en":[]},"removed":{"zh":["名册里的 BCA 课程长标签。"],"en":["Long BCA course labels in the directory."]},"highlights":{"zh":["查看排班、待替班、休假和司机名册，按需生成消息、打电话或发 WhatsApp。"],"en":["Check schedules, coverage, leave and drivers, then draft a message, call or WhatsApp."]}},{"version":"2026.11.30.1","date":"2026-11-30","notice":"major","kind":"feature","added":{"zh":["司机有登记证件照的显示头像，没有的用姓氏或首字母。","消息可选日常、亲切客气、紧急三种语气，可换个说法，复制前可以直接改。"],"en":["Drivers with a registered ID photo now show it; others show their initials.","Messages offer casual, warm and urgent tones, alternative wording, and can be edited before copying."]},"improved":{"zh":["休假按 谁休 → 哪台机 → 哪几天 → 谁替班 排列，请假和替班状态分开显示。","司机名册显示能开的塔吊类型和 MOM 操作证卡面到期日。","待替班的找人按钮移到最右；生成消息、电话、短信、WhatsApp 用不同图标。"],"en":["Leave cards now read: who, which crane, which days, who covers — with leave and cover status shown separately.","The driver directory shows crane types and the MOM card expiry date.","Find relief now sits on the far right; draft, call, SMS and WhatsApp each have their own icon."]},"fixes":{"zh":["英文消息不再带工地的中文叫法。"],"en":["English messages no longer include the Chinese site nickname."]},"removed":{"zh":[],"en":[]},"highlights":{"zh":["查看排班、待替班、休假和司机名册，按需生成消息、打电话或发 WhatsApp。"],"en":["Check schedules, coverage, leave and drivers, then draft a message, call or WhatsApp."]}},{"version":"2026.11.29.15","date":"2026-11-29","notice":"major","kind":"feature","added":{"zh":["点消息图标可预览、切换语言和场景、复制，或打开 WhatsApp 草稿。"],"en":["Tap the message icon to preview, change the language or scenario, copy, or open a WhatsApp draft."]},"improved":{"zh":["电话、消息、WhatsApp 和导航改为右侧图标，排班与休假名单更易扫读。"],"en":["Call, message, WhatsApp and directions now use compact icons beside the relevant row."]},"fixes":{"zh":[],"en":[]},"removed":{"zh":[],"en":[]},"highlights":{"zh":["查看排班、待替班、休假和司机名册，按需打开联系操作。"],"en":["Check schedules, coverage, leave and the driver directory, with contact actions beside each row."]}},{"version":"2026.11.28.4","date":"2026-11-28","notice":"major","kind":"feature","added":{"zh":["同一天的发布有独立版本号。"],"en":["Each release has a distinct version, including same-day updates."]},"improved":{"zh":["首次打开显示页面功能。之后会提醒仍未读的重要更新。"],"en":["The first visit introduces the page. Later visits show missed important updates."]},"fixes":{"zh":["小修复会保留在历史中，重要更新仍可收到提醒。"],"en":["Routine fixes stay in history and no longer suppress important updates."]},"removed":{"zh":[],"en":[]},"highlights":{"zh":["查看今日排班、待替班、休假和司机名册。","逐条选择通知语言，再复制或打开 WhatsApp 草稿。"],"en":["See the schedule, coverage, leave and drivers.","Choose the language for each draft before copying or opening WhatsApp."]}},{"version":"2026.11.28.2","date":"2026-11-28","notice":"fix","kind":"feature","added":{"zh":[],"en":[]},"improved":{"zh":["调度操作、导航与公告统一为中文。"],"en":["The dispatch interface and notices use Chinese."]},"fixes":{"zh":["通知按收件人提供默认语言，复制与 WhatsApp 草稿一致。"],"en":["Message language follows the recipient. Copy and WhatsApp agree."]},"removed":{"zh":[],"en":[]},"highlights":{"zh":["查看排班、待替班、休假和司机名册；每条通知可单独换语言。"],"en":["View schedules, coverage, leave and drivers. Each draft can use either language."]}},{"version":"2026.11.28","date":"2026-11-28","notice":"major","kind":"feature","added":{"zh":["第四页改为司机名册","已核实的国籍显示在姓名右边，点国旗可以看到国家名称","排班和休假的消息按当天的情况生成，默认是英文"],"en":["The fourth page is now Operator Directory","A checked nationality shows beside the name. Tap the flag to read the country","Schedule and leave messages follow the day. English is the default"]},"improved":{"zh":["排班行以常用称呼和头像为主，证件姓名放在下面","没有照片时显示姓名首字母","国籍没核实的，不显示国旗"],"en":["A shift row leads with the everyday name and initials. The document name sits underneath","A person without a photo gets initials","No flag appears unless the nationality is checked"]},"fixes":{"zh":[],"en":[]},"removed":{"zh":[],"en":[]},"highlights":{"zh":["今日排班、待替班、休假记录、司机名册","待替班可以找人，或复制英文消息","国籍只用来认出是谁，不改变排班顺序","有已核号码时可以打电话或发 WhatsApp"],"en":["Schedule, coverage, leave, and the operator directory","Coverage can find a driver, or copy an English message","Nationality is only for recognition. It does not change who is assigned","A checked number can call or open WhatsApp"]}},{"version":"2026.11.27","date":"2026-11-27","notice":"major","kind":"feature","added":{"zh":["司机分成 S Pass、本地司机、替班司机","工地有确认坐标时，点工地名或导航，打开苹果地图驾车路线"],"en":["Drivers are grouped into S Pass, local, and relief","A confirmed site location opens Apple Maps driving directions"]},"improved":{"zh":["没有确认坐标的工地不再打开错误地点"],"en":["A site without a confirmed location no longer opens the wrong place"]},"fixes":{"zh":[],"en":[]},"removed":{"zh":[],"en":[]},"highlights":{"zh":["今日排班、待替班、休假记录、司机信息库","待替班可以找人，或复制英文邀班","休假可以按日历看即将到来和本月已过的日期","有已核号码时可以打电话或发 WhatsApp"],"en":["Schedule, coverage, leave, and drivers","Coverage can find a driver, or copy an English request","Leave can be checked on a calendar for coming dates and earlier this month","A checked number can call or open WhatsApp"]}}]};
+const RELEASE_RECORD = {"page":"leave","entries":[{"version":"2026.11.30.8","date":"2026-11-30","notice":"fix","kind":"feature","added":{"zh":[],"en":[]},"improved":{"zh":[],"en":[]},"fixes":{"zh":["替班页分开显示已排替班和待替班；连续休假日期用紧凑区间显示。"],"en":["Coverage shows assigned and outstanding relief separately. Leave cards use compact date ranges."]},"removed":{"zh":[],"en":[]},"highlights":{"zh":[],"en":[]}},{"version":"2026.11.30.7","date":"2026-11-30","notice":"fix","kind":"feature","added":{"zh":[],"en":[]},"improved":{"zh":[],"en":[]},"fixes":{"zh":["待替班只统计已确认需要补人的机位。排班未填标为待核。"],"en":["Coverage counts confirmed relief needs. Unfilled schedule entries are marked for review."]},"removed":{"zh":[],"en":[]},"highlights":{"zh":[],"en":[]}},{"version":"2026.11.30.6","date":"2026-11-30","notice":"fix","kind":"feature","added":{"zh":[],"en":[]},"improved":{"zh":[],"en":[]},"fixes":{"zh":["待替班默认显示今明两天，并分别列出休假待替班和没排人的机位。选日历可查看其他日期。"],"en":["Coverage defaults to today and tomorrow and distinguishes leave cover from unassigned posts. Use the calendar to view another day."]},"removed":{"zh":[],"en":[]},"highlights":{"zh":[],"en":[]}},{"version":"2026.11.30.4","date":"2026-11-30","notice":"major","kind":"feature","added":{"zh":["司机名册显示默认派工（按排班规律，有才显示）。","更多司机显示真实头像。"],"en":["The driver directory shows each driver's usual post when the roster pattern has one.","More drivers now show their photo."]},"improved":{"zh":["机型统一用现场叫法：俯仰、平桥，两种都能开写「俯仰＋平桥」。","名册资质精简为一行：能开什么 · 证到哪天。"],"en":["Crane types now use the site terms: 俯仰 (luffing) and 平桥 (saddle); drivers licensed for both show 俯仰＋平桥.","Driver qualifications are now one line: crane types and licence expiry."]},"fixes":{"zh":[],"en":[]},"removed":{"zh":["名册里的 BCA 课程长标签。"],"en":["Long BCA course labels in the directory."]},"highlights":{"zh":["查看排班、待替班、休假和司机名册，按需生成消息、打电话或发 WhatsApp。"],"en":["Check schedules, coverage, leave and drivers, then draft a message, call or WhatsApp."]}},{"version":"2026.11.30.1","date":"2026-11-30","notice":"major","kind":"feature","added":{"zh":["司机有登记证件照的显示头像，没有的用姓氏或首字母。","消息可选日常、亲切客气、紧急三种语气，可换个说法，复制前可以直接改。"],"en":["Drivers with a registered ID photo now show it; others show their initials.","Messages offer casual, warm and urgent tones, alternative wording, and can be edited before copying."]},"improved":{"zh":["休假按 谁休 → 哪台机 → 哪几天 → 谁替班 排列，请假和替班状态分开显示。","司机名册显示能开的塔吊类型和 MOM 操作证卡面到期日。","待替班的找人按钮移到最右；生成消息、电话、短信、WhatsApp 用不同图标。"],"en":["Leave cards now read: who, which crane, which days, who covers — with leave and cover status shown separately.","The driver directory shows crane types and the MOM card expiry date.","Find relief now sits on the far right; draft, call, SMS and WhatsApp each have their own icon."]},"fixes":{"zh":["英文消息不再带工地的中文叫法。"],"en":["English messages no longer include the Chinese site nickname."]},"removed":{"zh":[],"en":[]},"highlights":{"zh":["查看排班、待替班、休假和司机名册，按需生成消息、打电话或发 WhatsApp。"],"en":["Check schedules, coverage, leave and drivers, then draft a message, call or WhatsApp."]}},{"version":"2026.11.29.15","date":"2026-11-29","notice":"major","kind":"feature","added":{"zh":["点消息图标可预览、切换语言和场景、复制，或打开 WhatsApp 草稿。"],"en":["Tap the message icon to preview, change the language or scenario, copy, or open a WhatsApp draft."]},"improved":{"zh":["电话、消息、WhatsApp 和导航改为右侧图标，排班与休假名单更易扫读。"],"en":["Call, message, WhatsApp and directions now use compact icons beside the relevant row."]},"fixes":{"zh":[],"en":[]},"removed":{"zh":[],"en":[]},"highlights":{"zh":["查看排班、待替班、休假和司机名册，按需打开联系操作。"],"en":["Check schedules, coverage, leave and the driver directory, with contact actions beside each row."]}},{"version":"2026.11.28.4","date":"2026-11-28","notice":"major","kind":"feature","added":{"zh":["同一天的发布有独立版本号。"],"en":["Each release has a distinct version, including same-day updates."]},"improved":{"zh":["首次打开显示页面功能。之后会提醒仍未读的重要更新。"],"en":["The first visit introduces the page. Later visits show missed important updates."]},"fixes":{"zh":["小修复会保留在历史中，重要更新仍可收到提醒。"],"en":["Routine fixes stay in history and no longer suppress important updates."]},"removed":{"zh":[],"en":[]},"highlights":{"zh":["查看今日排班、待替班、休假和司机名册。","逐条选择通知语言，再复制或打开 WhatsApp 草稿。"],"en":["See the schedule, coverage, leave and drivers.","Choose the language for each draft before copying or opening WhatsApp."]}},{"version":"2026.11.28.2","date":"2026-11-28","notice":"fix","kind":"feature","added":{"zh":[],"en":[]},"improved":{"zh":["调度操作、导航与公告统一为中文。"],"en":["The dispatch interface and notices use Chinese."]},"fixes":{"zh":["通知按收件人提供默认语言，复制与 WhatsApp 草稿一致。"],"en":["Message language follows the recipient. Copy and WhatsApp agree."]},"removed":{"zh":[],"en":[]},"highlights":{"zh":["查看排班、待替班、休假和司机名册；每条通知可单独换语言。"],"en":["View schedules, coverage, leave and drivers. Each draft can use either language."]}},{"version":"2026.11.28","date":"2026-11-28","notice":"major","kind":"feature","added":{"zh":["第四页改为司机名册","已核实的国籍显示在姓名右边，点国旗可以看到国家名称","排班和休假的消息按当天的情况生成，默认是英文"],"en":["The fourth page is now Operator Directory","A checked nationality shows beside the name. Tap the flag to read the country","Schedule and leave messages follow the day. English is the default"]},"improved":{"zh":["排班行以常用称呼和头像为主，证件姓名放在下面","没有照片时显示姓名首字母","国籍没核实的，不显示国旗"],"en":["A shift row leads with the everyday name and initials. The document name sits underneath","A person without a photo gets initials","No flag appears unless the nationality is checked"]},"fixes":{"zh":[],"en":[]},"removed":{"zh":[],"en":[]},"highlights":{"zh":["今日排班、待替班、休假记录、司机名册","待替班可以找人，或复制英文消息","国籍只用来认出是谁，不改变排班顺序","有已核号码时可以打电话或发 WhatsApp"],"en":["Schedule, coverage, leave, and the operator directory","Coverage can find a driver, or copy an English message","Nationality is only for recognition. It does not change who is assigned","A checked number can call or open WhatsApp"]}},{"version":"2026.11.27","date":"2026-11-27","notice":"major","kind":"feature","added":{"zh":["司机分成 S Pass、本地司机、替班司机","工地有确认坐标时，点工地名或导航，打开苹果地图驾车路线"],"en":["Drivers are grouped into S Pass, local, and relief","A confirmed site location opens Apple Maps driving directions"]},"improved":{"zh":["没有确认坐标的工地不再打开错误地点"],"en":["A site without a confirmed location no longer opens the wrong place"]},"fixes":{"zh":[],"en":[]},"removed":{"zh":[],"en":[]},"highlights":{"zh":["今日排班、待替班、休假记录、司机信息库","待替班可以找人，或复制英文邀班","休假可以按日历看即将到来和本月已过的日期","有已核号码时可以打电话或发 WhatsApp"],"en":["Schedule, coverage, leave, and drivers","Coverage can find a driver, or copy an English request","Leave can be checked on a calendar for coming dates and earlier this month","A checked number can call or open WhatsApp"]}}]};
 const SCENE_LABEL = Object.fromEntries(Object.entries(CORPUS.scenes || {}).map(([id, scene]) => [id, scene.label]));
 function messageLanguage(kind, nation){
   return kind === 'notice' || nation === 'CN' ? 'zh' : 'en';
@@ -1112,12 +1112,17 @@ function qualification(p){
   } else line.append('到期日待核');
   return [line];
 }
-function dateRanges(dates){
+function dateRanges(dates, joinSundays=false){
   const ranges = [];
   for(const date of [...new Set(dates)].sort()){
     const last = ranges.at(-1);
-    if(last && plus(last[1],1) === date) last[1] = date;
-    else ranges.push([date,date]);
+    const next = last && plus(last[1],1);
+    const omittedSunday = joinSundays && next && plus(next,1) === date &&
+      new Date(next + 'T12:00:00Z').getUTCDay() === 0;
+    if(next === date || omittedSunday){
+      last[1] = date;
+      if(omittedSunday) last[2] = true;
+    } else ranges.push([date,date]);
   }
   return ranges;
 }
@@ -1179,7 +1184,9 @@ function rangeText([start, end]){
   const year = sg().slice(0,4);
   const across = start.slice(0,4) !== year || end.slice(0,4) !== year;
   const show = iso => across ? fullDate(iso) : `${Number(iso.slice(5,7))}月${Number(iso.slice(8,10))}日`;
-  return start === end ? show(start) : show(start) + '—' + show(end);
+  if(start === end) return show(start);
+  const endText = start.slice(0,7) === end.slice(0,7) ? Number(end.slice(8,10)) + '日' : show(end);
+  return show(start).replace(/日$/, endText.includes('月') ? '日' : '') + '–' + endText;
 }
 function iconNode(icon){
   const span = el('span');
@@ -1187,13 +1194,14 @@ function iconNode(icon){
   span.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" focusable="false">' + ICON_PATH[icon] + '</svg>';
   return span.firstChild;
 }
-/* 时间统一规则：连续全天合并，不连续分行；有时段的逐日写时段；跨年写年份。 */
+/* 卡片把周日造成的断开合成一段并标明；实际逐日排班及替班记录不变。 */
 function leaveWhen(days, part){
   const box = el('div','leave-when'), lines = el('div','lines');
-  const ranges = part ? [...new Set(days)].sort().map(day => [day, day]) : dateRanges(days);
+  const ranges = part ? [...new Set(days)].sort().map(day => [day, day]) : dateRanges(days, true);
   for(const range of ranges){
     const line = el('div','line', rangeText(range));
     if(part) line.append(el('span','time', part.replace(/[–-]/g, '—')));
+    if(range[2]) line.append(el('span','time','周日未列入'));
     lines.append(line);
   }
   box.append(iconNode('calendar'), lines);
@@ -1277,49 +1285,87 @@ function drawLeave(list, rows){
   }
   if(!people.size) list.append(el('p','empty','没有休假记录。'));
 }
-/* 待替班只统计有缺岗依据的休假机位。 */
-function needsCover(row){
-  if(row.rep || row.pending || !row.tc || !row.site || !row.who || row.who === '人员待核') return false;
+/* 替班页同时展示有明确依据的缺岗与已排替班。 */
+function hasCoverageNeed(row){
+  if(row.pending || !row.tc || !row.site || !row.who || row.who === '人员待核') return false;
   const block = data.schedule.find(day => day.date === row.date)?.sites.find(site => site.site === row.site);
   if(block?.rest) return false;
   const slots = block?.slots.filter(slot => slot.tc === row.tc) || [];
   return !slots.length || slots.some(slot => !['rest', 'none'].includes(slot.state));
 }
-function drawCoverage(list, dates, gaps){
+function coverageEntries(rows, today){
+  const entries = rows.filter(hasCoverageNeed).map(row => ({
+    ...row, assigned:!!row.rep && row.rep !== '人员待核', shift:shiftFor(row.date,row.site,row.tc)
+  }));
+  const matched = new Set();
+  for(const day of data.schedule.filter(day => day.date >= today)){
+    for(const site of day.sites.filter(site => !site.rest)){
+      for(const slot of site.slots.filter(slot => slot.state === 'cover' && slot.name && slot.name !== '人员待核')){
+        const exact = entries.filter(row => !matched.has(row) && row.date === day.date &&
+          row.site === site.site && row.tc === slot.tc &&
+          (!row.shift || row.shift === slot.shift) &&
+          (row.assigned ? (row.rep_ref && slot.ref ? row.rep_ref === slot.ref : row.rep === slot.name)
+            : row.who && (slot.note || '').split('；').includes('替 ' + row.who)));
+        if(exact.length){
+          for(const row of exact){
+            Object.assign(row, {rep:slot.name, rep_ref:slot.ref, rep_phone:slot.phone, shift:slot.shift, assigned:true});
+            matched.add(row);
+          }
+        } else {
+          entries.push({date:day.date, site:site.site, tc:slot.tc, shift:slot.shift, crane:slot.crane,
+            rep:slot.name, rep_ref:slot.ref, rep_phone:slot.phone, assigned:true});
+        }
+      }
+    }
+  }
+  return entries;
+}
+function drawCoverage(list, dates, entries){
   for(const date of dates){
-    const leave = gaps.filter(r => r.date === date);
+    const daily = entries.filter(row => row.date === date);
+    const needed = daily.filter(row => !row.assigned);
+    const assigned = daily.length - needed.length;
     const block = el('section','coverage-day');
     block.id = 'coverage-' + date;
     const heading = el('div','day-heading');
     const title = el('h2','',dayName(date));
-    if(leave.length) title.append(el('span','day-count', `待替班 ${leave.length}`));
+    if(daily.length) title.append(el('span','day-count', `待替班 ${needed.length} · 已排 ${assigned}`));
     heading.append(title);
-    if(leave.length) heading.append(contactActions({name:'待替班汇总', facts:{
+    if(needed.length) heading.append(contactActions({name:'待替班汇总', facts:{
       kind:'notice', today:sg(), date, phones:[],
-      items:leave.map(row => ({site:row.site, tc:row.tc, shift:row.part || shiftFor(date, row.site, row.tc), who:row.who}))
+      items:needed.map(row => ({site:row.site, tc:row.tc, shift:row.part || row.shift, who:row.who}))
     }}));
     block.append(heading);
-    for(const site of new Set(leave.map(row => row.site))){
+    for(const site of new Set(daily.map(row => row.site))){
       const box = el('section','site coverage-site');
       box.append(el('h3','site-heading', site));
-      for(const row of leave.filter(item => item.site === site)) box.append(coverageRow(row));
+      const rows = daily.filter(row => row.site === site).sort((a,b) => a.assigned - b.assigned);
+      for(const row of rows) box.append(coverageRow(row));
       block.append(box);
     }
-    if(!leave.length) block.append(el('p','empty','暂无已确认需要替班的机位。'));
+    if(!daily.length) block.append(el('p','empty','当天没有替班安排。'));
     list.append(block);
   }
 }
 function coverageRow(r){
-  const row = el('div','slot coverage-slot gap');
-  const shift = shiftLabel(r.part || shiftFor(r.date, r.site, r.tc), 'zh');
+  const row = el('div','slot coverage-slot ' + (r.assigned ? 'cover' : 'gap'));
+  const shift = shiftLabel(r.part || r.shift, 'zh');
   const tc = el('div','tc', [r.tc, shift].filter(Boolean).join(' '));
   tc.append(chip(r.crane));
-  const nm = el('div','nm');
+  const name = r.assigned ? r.rep : r.who;
+  const ref = r.assigned ? r.rep_ref : r.who_ref;
   const who = el('div','coverage-who');
-  who.append(JiaanPerson.avatar(personFor(r.who, r.who_ref), {size:'sm'}),
-    el('span','who', r.who + ' 休假' + (r.part ? '（' + r.part + '）' : '')));
+  who.append(JiaanPerson.avatar(personFor(name, ref), {size:'sm'}),
+    el('span','who', r.assigned ? name + (r.who ? ' 替 ' + r.who : '') : name + ' 休假'));
+  who.append(el('span','pill' + (r.assigned ? '' : ' need'),r.assigned ? '已排替班' : '待替班'));
+  const nm = el('div','nm');
   nm.append(who);
-  row.append(tc, nm, coverageActions(r));
+  row.append(tc, nm);
+  if(r.assigned){
+    const facts = {kind:'duty', today:sg(), date:r.date, cover:true, covering:r.who,
+      phones:r.rep_phone ? [r.rep_phone] : [], slots:[{site:r.site,tc:r.tc,shift:r.shift || r.part}]};
+    row.append(contactActions({facts, phone:r.rep_phone, name, nation:recipientNation(name,r.rep_phone)}));
+  } else row.append(coverageActions(r));
   return row;
 }
 function mapsUrl(destination){
@@ -1393,9 +1439,11 @@ function draw(){
   const today = sg();
   const tomorrow = plus(today,1);
   const future = data.rows.filter(r => r.date >= today);
-  const gapRows = future.filter(needsCover);
-  const urgent = gapRows.filter(row => row.date <= tomorrow).length;
-  $('tGap').title = '今明两天待替班 ' + urgent;
+  const coverage = coverageEntries(future,today);
+  const upcoming = coverage.filter(row => row.date <= tomorrow);
+  const needed = upcoming.filter(row => !row.assigned).length;
+  const urgent = upcoming.length;
+  $('tGap').title = `今明两天 · 待替班 ${needed} · 已排替班 ${urgent - needed}`;
   $('sub').replaceChildren(el('span','updated', `更新于 ${data.updated}`));
   $('nGap').textContent = urgent;
   $('nGap').hidden = !urgent;
@@ -1415,7 +1463,7 @@ function draw(){
     calendar.min = today;
     calendar.value = coverageDate >= today ? coverageDate : today;
     const dates = calendar.value > tomorrow ? [calendar.value] : [today, tomorrow];
-    drawCoverage(list, dates, gapRows);
+    drawCoverage(list, dates, coverage);
     return;
   }
   const records = past ? data.past.filter(r => r.date < today) : future;
