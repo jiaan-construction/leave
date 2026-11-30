@@ -199,7 +199,6 @@ body:has(.message-sheet[open]){overflow:hidden}
 .qual{margin-top:6px;font-size:14px;color:var(--ink-soft);line-height:1.45}.qual strong{color:var(--ink);font-weight:700}
 .qual .warn{color:var(--pending);font-weight:600}
 .qual .bad{color:var(--brand);font-weight:600}
-.action.find-action{border-color:var(--brand);color:var(--brand);font-weight:700}
 .leave-slot{margin-top:12px;padding-top:10px;border-top:1px solid var(--rule-soft)}
 .leave-slot-title{margin:0;font-weight:700;font-size:16px;overflow-wrap:anywhere}
 .leave-slot-title.unknown{color:var(--pending)}
@@ -235,6 +234,23 @@ textarea.message-preview{width:100%;min-height:118px;border:1px solid var(--rule
 .relief-row{flex-wrap:wrap}
 .relief-row .avatar{background:var(--surface)}
 .message-note button{min-height:32px;padding:0 8px;border:1px solid var(--rule);border-radius:8px;background:var(--surface);color:var(--ink);font:600 12px var(--sans);cursor:pointer}
+/* GH-20261130-07：今日排班与待替班按休假记录页的轻量风格——信息优先于容器，去掉多层卡片、底色、阴影 */
+.site{background:none;border:0;border-radius:0;box-shadow:none;margin-top:16px;overflow:visible}
+.site h3,.site .site-heading{background:none;padding:8px 2px 4px;font-size:16px;border-bottom:1px solid var(--rule)}
+.slot{padding:8px 2px;border-top:0;border-bottom:1px solid var(--rule-soft)}
+.slot.gap{background:none}
+.slot.gap .tc{color:var(--brand)}
+.coverage-day{margin-top:18px;padding:0;border:0;border-radius:0;background:none}
+.day-heading{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.day-heading h2{margin:0;font-size:17px;border:0;padding:0}
+.day-count{margin-left:8px;font-size:13px;font-weight:600;color:var(--brand)}
+.coverage-site{margin-top:8px}
+.coverage-who{margin-top:0}
+.coverage-actions{margin-left:auto}
+.icon-action.find{color:var(--brand)}
+.icon-action.find:hover,.icon-action.find:focus-visible{background:color-mix(in srgb,var(--brand) 10%,transparent)}
+.daybar button{width:40px;height:38px;border-radius:9px;font-size:18px}
+.coverage-jump .action{min-height:38px;padding:4px 12px}
 </style>
 </head>
 <body>
@@ -672,24 +688,35 @@ function openMessage(facts, phone, name, scenes, scene, language){
   refresh();
   sheet.showModal();
 }
-const ICON_PATH = {
+/* 嘉安操作图标（共享展示层，2026-11-30 GH-20261130-07）。各页面的复制、找人、电话、短信、WhatsApp、导航、日历图标只在这里定义。
+   用法：JiaanIcons.action(元素, '图标名', '功能说明')：统一 44px 触控区、21px 图标，并写 aria-label 与 title。 */
+const JiaanIcons = (function(){
+  const PATHS = {
+
   phone:'<path d="M7 3H4a1 1 0 0 0-1 1c0 9.4 7.6 17 17 17a1 1 0 0 0 1-1v-3l-5-2-1.8 2a14 14 0 0 1-7.2-7.2L9 8 7 3Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>',
-  // 生成消息：纸和笔，只是起草预览，不会发出去。
-  compose:'<path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6M8 15l1-4 8.5-8.5a2.1 2.1 0 0 1 3 3L12 14l-4 1Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
+  // 复制信息：两张叠放的纸（Copy）。点开是消息预览，可换语言后复制，不会发出去。
+  copy:'<rect x="8.5" y="8.5" width="11.5" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8.5a2 2 0 0 0 2 2h2.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
+  // 找替班司机：人像＋放大镜。
+  find:'<circle cx="9" cy="8" r="3.4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3 19.5c.4-3.4 2.9-5.6 6-5.6 1 0 1.9.2 2.7.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="16.5" cy="15.5" r="3.3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m19 18 2.6 2.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>',
   // 短信：普通气泡，打开手机短信。
   sms:'<path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-9l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="8" cy="11" r="1.1"/><circle cx="12" cy="11" r="1.1"/><circle cx="16" cy="11" r="1.1"/>',
   calendar:'<path d="M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm-1 5h16M8 3v4m8-4v4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
   navigation:'<path d="m21 3-6.8 18-3.3-7.9L3 9.8 21 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
   // WhatsApp brand mark from Simple Icons.
   whatsapp:'<path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>'
-};
-function iconAction(node, icon, label){
-  node.classList.add('icon-action', icon);
-  node.setAttribute('aria-label', label);
-  node.title = label;
-  node.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">' + ICON_PATH[icon] + '</svg>';
-  return node;
-}
+  };
+  function action(node, icon, label){
+    node.classList.add('icon-action', icon);
+    node.setAttribute('aria-label', label);
+    node.title = label;
+    node.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">' + PATHS[icon] + '<\/svg>';
+    return node;
+  }
+  return {PATHS, action};
+})();
+
+const ICON_PATH = JiaanIcons.PATHS;   // 图标来自共享展示层 shared/jiaan-icons.js
+const iconAction = JiaanIcons.action;
 function externalAction(cls, label, href){
   const link = el('a', cls, label);
   if(href) link.href = href;
@@ -702,7 +729,7 @@ function whatsappUrl(phone, text){
   if(text) url.searchParams.set('text', text);
   return url.href;
 }
-/* 统一顺序：生成消息 · 电话 · 短信 · WhatsApp · 导航。生成消息只预览和复制，不发送。 */
+/* 统一顺序：复制信息（左）· 电话 · 短信 · WhatsApp · 导航 ·（找人在最右）。复制信息只预览和复制，不发送。 */
 function contactActions({phone, name = '', facts, nation, navigation} = {}){
   const actions = el('div','contact-actions');
   let draft;
@@ -715,7 +742,7 @@ function contactActions({phone, name = '', facts, nation, navigation} = {}){
       const compose = el('button');
       compose.type = 'button';
       compose.onclick = () => openMessage(facts, phone, name, scenes, scene, language);
-      actions.append(iconAction(compose, 'compose', name ? '生成消息 · ' + name : '生成消息'));
+      actions.append(iconAction(compose, 'copy', name ? '复制信息 · ' + name : '复制信息'));
     } else {
       actions.append(el('span','hint',composeMessage(facts, scene, 'zh').reason));
     }
@@ -739,26 +766,9 @@ function contactActions({phone, name = '', facts, nation, navigation} = {}){
 function action(label, run){
   const b = el('button','action',label); b.type = 'button'; b.onclick = run; return b;
 }
-function chip(text){ text = craneWord(text); return el('span', 'chiptype' + (text.includes('待核') ? ' unknown' : ''), text); }
+function chip(text){ text = craneWord(text); if(!text) return document.createTextNode(''); return el('span', 'chiptype' + (text.includes('待核') ? ' unknown' : ''), text); }
 const info = name => (data.people || {})[name] || {full:'', types:[], certificates:[]};
 const pretty = phone => phone.replace(/^\+65(\d{4})(\d{4})$/, '+65 $1 $2');
-function coverageCard(r){
-  const c = el('div','card gap coverage-card'), b = el('div','body');
-  const shift = shiftLabel(r.part || shiftFor(r.date, r.site, r.tc), 'zh');
-  const site = el('div','where', r.site);
-  const need = el('div','need', [r.tc || '塔吊待核', shift].filter(Boolean).join(' · ') + ' ');
-  need.append(chip(r.crane));
-  const who = el('div','coverage-who');
-  who.append(JiaanPerson.avatar(personFor(r.who, r.who_ref), {size:'sm'}),
-    el('span','who', r.who + ' 休假' + (r.part ? '（' + r.part + '）' : '')));
-  if(r.pending) who.append(el('span','pill wait','请假待确认'));
-  const summary = el('div','coverage-summary'), content = el('div');
-  content.append(site, need, who);
-  summary.append(content, coverageActions(r));
-  b.append(summary);
-  c.append(b);
-  return c;
-}
 function navigationFor(date, site){
   const day = (data.schedule || []).find(item => item.date === date);
   if(!day || !site) return '';
@@ -804,9 +814,10 @@ function reliefFacts(row){
 function coverageActions(row){
   const actions = contactActions({facts:reliefFacts(row)});
   actions.classList.add('coverage-actions');
-  const find = action('找人', () => findRelief(row));
-  find.classList.add('find-action');
-  actions.append(find);
+  const find = el('button');
+  find.type = 'button';
+  find.onclick = () => findRelief(row);
+  actions.append(iconAction(find, 'find', '找替班司机'));
   return actions;
 }
 function jumpDriverGroup(group){
@@ -884,7 +895,7 @@ function maybeAnnounce(){
   if(view.popup) openRelease(view.popup);
 }
 function paintFoot(){
-  const hint = tab === 'operators' ? '派工前请核对证件类别及有效期。' : '这是计划排班。机型带「推定」的，派工前先确认。';
+  const hint = tab === 'operators' ? '派工前请核对证件类别及有效期。' : '这是计划排班，不是出勤记录。只显示已核实的桥型。';
   const view = releaseNotice(RELEASE_RECORD, readSeen());
   $('foot').hidden = false;
   $('foot').replaceChildren(document.createTextNode(hint));
@@ -1265,14 +1276,20 @@ function drawLeave(list, rows){
   }
   if(!people.size) list.append(el('p','empty','没有休假记录。'));
 }
+/* 待替班：日期 → 工地 → 机位 · 班次 → 谁休假／没排人 → 操作。同一工地的机位放在一个紧凑列表里。 */
+function coverageCount(date, gaps){
+  return gaps.filter(r => r.date === date).length + openSlots(date).length;
+}
 function drawCoverage(list, dates, gaps){
   for(const date of dates){
     const leave = gaps.filter(r => r.date === date);
     const open = openSlots(date);
     const block = el('section','coverage-day');
     block.id = 'coverage-' + date;
-    const heading = el('div','coverage-summary');
-    heading.append(el('h2','',dayName(date)));
+    const heading = el('div','day-heading');
+    const title = el('h2','',dayName(date));
+    if(leave.length || open.length) title.append(el('span','day-count', `待安排 ${leave.length + open.length}`));
+    heading.append(title);
     if(leave.length || open.length) heading.append(contactActions({name:'待替班汇总', facts:{
       kind:'notice', today:sg(), date, phones:[],
       items:[
@@ -1281,28 +1298,35 @@ function drawCoverage(list, dates, gaps){
       ]
     }}));
     block.append(heading);
-    if(leave.length){
-      block.append(el('h3','',`待替班 ${leave.length}`));
-      for(const row of leave) block.append(coverageCard(row));
-    }
-    if(open.length){
-      block.append(el('h3','',`没排人 ${open.length}`));
-      for(const site of new Set(open.map(x => x.site))){
-        const box = el('section','site');
-        box.append(el('h4','',site));
-        for(const row of open.filter(x => x.site === site)){
-          const slot = el('div','slot open coverage-slot');
-          const content = el('div','nm',`${row.tc}${row.shift ? ' ' + row.shift : ''} `);
-          content.append(chip(row.crane));
-          slot.append(content,coverageActions({...row,date}));
-          box.append(slot);
-        }
-        block.append(box);
-      }
+    const sites = [...new Set([...leave.map(r => r.site), ...open.map(r => r.site)])];
+    for(const site of sites){
+      const box = el('section','site coverage-site');
+      box.append(el('h3','site-heading', site || '工地待核'));
+      for(const r of leave.filter(x => x.site === site)) box.append(coverageRow(r));
+      for(const row of open.filter(x => x.site === site)) box.append(coverageRow({...row, date, open:true}));
+      block.append(box);
     }
     if(!leave.length && !open.length) block.append(el('p','empty','暂无待替班或未排岗位。'));
     list.append(block);
   }
+}
+function coverageRow(r){
+  const row = el('div','slot coverage-slot ' + (r.open ? 'open' : 'gap'));
+  const shift = r.open ? (r.shift || '') : shiftLabel(r.part || shiftFor(r.date, r.site, r.tc), 'zh');
+  const tc = el('div','tc', [r.tc || '塔吊待核', shift].filter(Boolean).join(' '));
+  tc.append(chip(r.crane));
+  const nm = el('div','nm');
+  if(r.open){
+    nm.append(el('span','st','没排人'));
+  } else {
+    const who = el('div','coverage-who');
+    who.append(JiaanPerson.avatar(personFor(r.who, r.who_ref), {size:'sm'}),
+      el('span','who', r.who + ' 休假' + (r.part ? '（' + r.part + '）' : '')));
+    if(r.pending) who.append(el('span','pill wait','请假待确认'));
+    nm.append(who);
+  }
+  row.append(tc, nm, coverageActions(r));
+  return row;
 }
 function mapsUrl(destination){
   // 坐标里的逗号保持原样。编码后苹果地图会把它当成地名搜索。
@@ -1380,7 +1404,9 @@ function draw(){
   const tomorrow = plus(today,1);
   const future = data.rows.filter(r => r.date >= today);
   const gapRows = future.filter(r => !r.rep);
-  const urgent = gapRows.filter(r => r.date <= tomorrow).length;
+  // 角标与「待替班」页同一口径：今明两天还没安排的＝休假没排替班＋没排人的机位
+  const urgent = [today, tomorrow].reduce((n, day) => n + coverageCount(day, gapRows), 0);
+  $('tGap').title = '今明两天待安排 ' + urgent;
   $('sub').replaceChildren(el('span','updated', `更新于 ${data.updated}`));
   $('nGap').textContent = urgent;
   $('nGap').hidden = !urgent;
