@@ -196,7 +196,7 @@ body:has(.message-sheet[open]){overflow:hidden}
 .avatar.has-photo{padding:0;overflow:hidden}
 .avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
 .role{margin:1px 0 0;font-size:12px;color:var(--ink-soft)}
-.qual{margin-top:6px;font-size:13px;color:var(--ink-soft);line-height:1.45}
+.qual{margin-top:6px;font-size:14px;color:var(--ink-soft);line-height:1.45}.qual strong{color:var(--ink);font-weight:700}
 .qual .warn{color:var(--pending);font-weight:600}
 .qual .bad{color:var(--brand);font-weight:600}
 .action.find-action{border-color:var(--brand);color:var(--brand);font-weight:700}
@@ -558,7 +558,7 @@ function releaseNotice(record, seen){
   return {popup, current, history, seen: read, unread};
 }
 /* RELEASES_END */
-const RELEASE_RECORD = {"page":"leave","entries":[{"version":"2026.11.30.1","date":"2026-11-30","notice":"major","kind":"feature","added":{"zh":["司机有登记证件照的显示头像，没有的用姓氏或首字母。","消息可选日常、亲切客气、紧急三种语气，可换个说法，复制前可以直接改。"],"en":["Drivers with a registered ID photo now show it; others show their initials.","Messages offer casual, warm and urgent tones, alternative wording, and can be edited before copying."]},"improved":{"zh":["休假按 谁休 → 哪台机 → 哪几天 → 谁替班 排列，请假和替班状态分开显示。","司机名册显示能开的塔吊类型和 MOM 操作证卡面到期日。","待替班的找人按钮移到最右；生成消息、电话、短信、WhatsApp 用不同图标。"],"en":["Leave cards now read: who, which crane, which days, who covers — with leave and cover status shown separately.","The driver directory shows crane types and the MOM card expiry date.","Find relief now sits on the far right; draft, call, SMS and WhatsApp each have their own icon."]},"fixes":{"zh":["英文消息不再带工地的中文叫法。"],"en":["English messages no longer include the Chinese site nickname."]},"removed":{"zh":[],"en":[]},"highlights":{"zh":["查看排班、待替班、休假和司机名册，按需生成消息、打电话或发 WhatsApp。"],"en":["Check schedules, coverage, leave and drivers, then draft a message, call or WhatsApp."]}},{"version":"2026.11.29.15","date":"2026-11-29","notice":"major","kind":"feature","added":{"zh":["点消息图标可预览、切换语言和场景、复制，或打开 WhatsApp 草稿。"],"en":["Tap the message icon to preview, change the language or scenario, copy, or open a WhatsApp draft."]},"improved":{"zh":["电话、消息、WhatsApp 和导航改为右侧图标，排班与休假名单更易扫读。"],"en":["Call, message, WhatsApp and directions now use compact icons beside the relevant row."]},"fixes":{"zh":[],"en":[]},"removed":{"zh":[],"en":[]},"highlights":{"zh":["查看排班、待替班、休假和司机名册，按需打开联系操作。"],"en":["Check schedules, coverage, leave and the driver directory, with contact actions beside each row."]}},{"version":"2026.11.28.4","date":"2026-11-28","notice":"major","kind":"feature","added":{"zh":["同一天的发布有独立版本号。"],"en":["Each release has a distinct version, including same-day updates."]},"improved":{"zh":["首次打开显示页面功能。之后会提醒仍未读的重要更新。"],"en":["The first visit introduces the page. Later visits show missed important updates."]},"fixes":{"zh":["小修复会保留在历史中，重要更新仍可收到提醒。"],"en":["Routine fixes stay in history and no longer suppress important updates."]},"removed":{"zh":[],"en":[]},"highlights":{"zh":["查看今日排班、待替班、休假和司机名册。","逐条选择通知语言，再复制或打开 WhatsApp 草稿。"],"en":["See the schedule, coverage, leave and drivers.","Choose the language for each draft before copying or opening WhatsApp."]}},{"version":"2026.11.28.2","date":"2026-11-28","notice":"fix","kind":"feature","added":{"zh":[],"en":[]},"improved":{"zh":["调度操作、导航与公告统一为中文。"],"en":["The dispatch interface and notices use Chinese."]},"fixes":{"zh":["通知按收件人提供默认语言，复制与 WhatsApp 草稿一致。"],"en":["Message language follows the recipient. Copy and WhatsApp agree."]},"removed":{"zh":[],"en":[]},"highlights":{"zh":["查看排班、待替班、休假和司机名册；每条通知可单独换语言。"],"en":["View schedules, coverage, leave and drivers. Each draft can use either language."]}},{"version":"2026.11.28","date":"2026-11-28","notice":"major","kind":"feature","added":{"zh":["第四页改为司机名册","已核实的国籍显示在姓名右边，点国旗可以看到国家名称","排班和休假的消息按当天的情况生成，默认是英文"],"en":["The fourth page is now Operator Directory","A checked nationality shows beside the name. Tap the flag to read the country","Schedule and leave messages follow the day. English is the default"]},"improved":{"zh":["排班行以常用称呼和头像为主，证件姓名放在下面","没有照片时显示姓名首字母","国籍没核实的，不显示国旗"],"en":["A shift row leads with the everyday name and initials. The document name sits underneath","A person without a photo gets initials","No flag appears unless the nationality is checked"]},"fixes":{"zh":[],"en":[]},"removed":{"zh":[],"en":[]},"highlights":{"zh":["今日排班、待替班、休假记录、司机名册","待替班可以找人，或复制英文消息","国籍只用来认出是谁，不改变排班顺序","有已核号码时可以打电话或发 WhatsApp"],"en":["Schedule, coverage, leave, and the operator directory","Coverage can find a driver, or copy an English message","Nationality is only for recognition. It does not change who is assigned","A checked number can call or open WhatsApp"]}},{"version":"2026.11.27","date":"2026-11-27","notice":"major","kind":"feature","added":{"zh":["司机分成 S Pass、本地司机、替班司机","工地有确认坐标时，点工地名或导航，打开苹果地图驾车路线"],"en":["Drivers are grouped into S Pass, local, and relief","A confirmed site location opens Apple Maps driving directions"]},"improved":{"zh":["没有确认坐标的工地不再打开错误地点"],"en":["A site without a confirmed location no longer opens the wrong place"]},"fixes":{"zh":[],"en":[]},"removed":{"zh":[],"en":[]},"highlights":{"zh":["今日排班、待替班、休假记录、司机信息库","待替班可以找人，或复制英文邀班","休假可以按日历看即将到来和本月已过的日期","有已核号码时可以打电话或发 WhatsApp"],"en":["Schedule, coverage, leave, and drivers","Coverage can find a driver, or copy an English request","Leave can be checked on a calendar for coming dates and earlier this month","A checked number can call or open WhatsApp"]}}]};
+const RELEASE_RECORD = {"page":"leave","entries":[{"version":"2026.11.30.4","date":"2026-11-30","notice":"major","kind":"feature","added":{"zh":["司机名册显示默认派工（按排班规律，有才显示）。","更多司机显示真实头像。"],"en":["The driver directory shows each driver's usual post when the roster pattern has one.","More drivers now show their photo."]},"improved":{"zh":["机型统一用现场叫法：俯仰、平桥，两种都能开写「俯仰＋平桥」。","名册资质精简为一行：能开什么 · 证到哪天。"],"en":["Crane types now use the site terms: 俯仰 (luffing) and 平桥 (saddle); drivers licensed for both show 俯仰＋平桥.","Driver qualifications are now one line: crane types and licence expiry."]},"fixes":{"zh":[],"en":[]},"removed":{"zh":["名册里的 BCA 课程长标签。"],"en":["Long BCA course labels in the directory."]},"highlights":{"zh":["查看排班、待替班、休假和司机名册，按需生成消息、打电话或发 WhatsApp。"],"en":["Check schedules, coverage, leave and drivers, then draft a message, call or WhatsApp."]}},{"version":"2026.11.30.1","date":"2026-11-30","notice":"major","kind":"feature","added":{"zh":["司机有登记证件照的显示头像，没有的用姓氏或首字母。","消息可选日常、亲切客气、紧急三种语气，可换个说法，复制前可以直接改。"],"en":["Drivers with a registered ID photo now show it; others show their initials.","Messages offer casual, warm and urgent tones, alternative wording, and can be edited before copying."]},"improved":{"zh":["休假按 谁休 → 哪台机 → 哪几天 → 谁替班 排列，请假和替班状态分开显示。","司机名册显示能开的塔吊类型和 MOM 操作证卡面到期日。","待替班的找人按钮移到最右；生成消息、电话、短信、WhatsApp 用不同图标。"],"en":["Leave cards now read: who, which crane, which days, who covers — with leave and cover status shown separately.","The driver directory shows crane types and the MOM card expiry date.","Find relief now sits on the far right; draft, call, SMS and WhatsApp each have their own icon."]},"fixes":{"zh":["英文消息不再带工地的中文叫法。"],"en":["English messages no longer include the Chinese site nickname."]},"removed":{"zh":[],"en":[]},"highlights":{"zh":["查看排班、待替班、休假和司机名册，按需生成消息、打电话或发 WhatsApp。"],"en":["Check schedules, coverage, leave and drivers, then draft a message, call or WhatsApp."]}},{"version":"2026.11.29.15","date":"2026-11-29","notice":"major","kind":"feature","added":{"zh":["点消息图标可预览、切换语言和场景、复制，或打开 WhatsApp 草稿。"],"en":["Tap the message icon to preview, change the language or scenario, copy, or open a WhatsApp draft."]},"improved":{"zh":["电话、消息、WhatsApp 和导航改为右侧图标，排班与休假名单更易扫读。"],"en":["Call, message, WhatsApp and directions now use compact icons beside the relevant row."]},"fixes":{"zh":[],"en":[]},"removed":{"zh":[],"en":[]},"highlights":{"zh":["查看排班、待替班、休假和司机名册，按需打开联系操作。"],"en":["Check schedules, coverage, leave and the driver directory, with contact actions beside each row."]}},{"version":"2026.11.28.4","date":"2026-11-28","notice":"major","kind":"feature","added":{"zh":["同一天的发布有独立版本号。"],"en":["Each release has a distinct version, including same-day updates."]},"improved":{"zh":["首次打开显示页面功能。之后会提醒仍未读的重要更新。"],"en":["The first visit introduces the page. Later visits show missed important updates."]},"fixes":{"zh":["小修复会保留在历史中，重要更新仍可收到提醒。"],"en":["Routine fixes stay in history and no longer suppress important updates."]},"removed":{"zh":[],"en":[]},"highlights":{"zh":["查看今日排班、待替班、休假和司机名册。","逐条选择通知语言，再复制或打开 WhatsApp 草稿。"],"en":["See the schedule, coverage, leave and drivers.","Choose the language for each draft before copying or opening WhatsApp."]}},{"version":"2026.11.28.2","date":"2026-11-28","notice":"fix","kind":"feature","added":{"zh":[],"en":[]},"improved":{"zh":["调度操作、导航与公告统一为中文。"],"en":["The dispatch interface and notices use Chinese."]},"fixes":{"zh":["通知按收件人提供默认语言，复制与 WhatsApp 草稿一致。"],"en":["Message language follows the recipient. Copy and WhatsApp agree."]},"removed":{"zh":[],"en":[]},"highlights":{"zh":["查看排班、待替班、休假和司机名册；每条通知可单独换语言。"],"en":["View schedules, coverage, leave and drivers. Each draft can use either language."]}},{"version":"2026.11.28","date":"2026-11-28","notice":"major","kind":"feature","added":{"zh":["第四页改为司机名册","已核实的国籍显示在姓名右边，点国旗可以看到国家名称","排班和休假的消息按当天的情况生成，默认是英文"],"en":["The fourth page is now Operator Directory","A checked nationality shows beside the name. Tap the flag to read the country","Schedule and leave messages follow the day. English is the default"]},"improved":{"zh":["排班行以常用称呼和头像为主，证件姓名放在下面","没有照片时显示姓名首字母","国籍没核实的，不显示国旗"],"en":["A shift row leads with the everyday name and initials. The document name sits underneath","A person without a photo gets initials","No flag appears unless the nationality is checked"]},"fixes":{"zh":[],"en":[]},"removed":{"zh":[],"en":[]},"highlights":{"zh":["今日排班、待替班、休假记录、司机名册","待替班可以找人，或复制英文消息","国籍只用来认出是谁，不改变排班顺序","有已核号码时可以打电话或发 WhatsApp"],"en":["Schedule, coverage, leave, and the operator directory","Coverage can find a driver, or copy an English message","Nationality is only for recognition. It does not change who is assigned","A checked number can call or open WhatsApp"]}},{"version":"2026.11.27","date":"2026-11-27","notice":"major","kind":"feature","added":{"zh":["司机分成 S Pass、本地司机、替班司机","工地有确认坐标时，点工地名或导航，打开苹果地图驾车路线"],"en":["Drivers are grouped into S Pass, local, and relief","A confirmed site location opens Apple Maps driving directions"]},"improved":{"zh":["没有确认坐标的工地不再打开错误地点"],"en":["A site without a confirmed location no longer opens the wrong place"]},"fixes":{"zh":[],"en":[]},"removed":{"zh":[],"en":[]},"highlights":{"zh":["今日排班、待替班、休假记录、司机信息库","待替班可以找人，或复制英文邀班","休假可以按日历看即将到来和本月已过的日期","有已核号码时可以打电话或发 WhatsApp"],"en":["Schedule, coverage, leave, and drivers","Coverage can find a driver, or copy an English request","Leave can be checked on a calendar for coming dates and earlier this month","A checked number can call or open WhatsApp"]}}]};
 const SCENE_LABEL = Object.fromEntries(Object.entries(CORPUS.scenes || {}).map(([id, scene]) => [id, scene.label]));
 function messageLanguage(kind, nation){
   return kind === 'notice' || nation === 'CN' ? 'zh' : 'en';
@@ -739,7 +739,7 @@ function contactActions({phone, name = '', facts, nation, navigation} = {}){
 function action(label, run){
   const b = el('button','action',label); b.type = 'button'; b.onclick = run; return b;
 }
-function chip(text){ return el('span', 'chiptype' + (text.includes('待核') ? ' unknown' : ''), text); }
+function chip(text){ text = craneWord(text); return el('span', 'chiptype' + (text.includes('待核') ? ' unknown' : ''), text); }
 const info = name => (data.people || {})[name] || {full:'', types:[], certificates:[]};
 const pretty = phone => phone.replace(/^\+65(\d{4})(\d{4})$/, '+65 $1 $2');
 function coverageCard(r){
@@ -1042,6 +1042,7 @@ function drawOperators(list){
         shift:ask.shift, navigation:ask.navigation, phones:p.phone ? [p.phone] : []} : undefined;
       header.append(identityBlock(p, false), contactActions({phone:p.phone, name:p.name, facts:factsForAsk, nation:p.nation}));
       const facts = el('div','facts');
+      if(p.defaultPost) facts.append(el('div','detail','默认派工：' + p.defaultPost));
       if(p.area) facts.append(el('div','detail','居住地区：' + p.area));
       box.append(header, ...qualification(p), facts);
       section.append(box);
@@ -1056,41 +1057,48 @@ function drawOperators(list){
     if(node) node.scrollIntoView({block:'center'});
   }
 }
-const MOM_LABEL = {'平臂':'平臂塔吊','动臂':'动臂塔吊','码头塔吊':'码头塔吊','履带吊':'履带吊'};
-const SKILL_MOM = {'平桥':'平臂','上下桥':'动臂'};
+/* 塔吊机型统一写法（2026-11-30 用户定，沿用现场群叫法）：俯仰＝Luffing，平桥＝Saddle／Flat Top；两种都能开写「俯仰＋平桥」。 */
+const CRANE_WORD = {'动臂':'俯仰','上下桥':'俯仰','俯仰':'俯仰','平臂':'平桥','平桥':'平桥','码头塔吊':'码头吊','履带吊':'履带吊'};
+const CRANE_ORDER = ['俯仰','平桥','码头吊','履带吊'];
+function craneWord(text){
+  return String(text || '').replace(/上下桥|动臂塔吊|动臂/g,'俯仰').replace(/平臂塔吊|平臂/g,'平桥');
+}
 function fullDate(iso){
   return `${Number(iso.slice(0,4))}年${Number(iso.slice(5,7))}月${Number(iso.slice(8,10))}日`;
 }
 function daysUntil(iso){
   return Math.round((Date.parse(iso + 'T00:00:00Z') - Date.parse(sg() + 'T00:00:00Z')) / 86400000);
 }
-/* 持有证件不等于有效：只照录卡面到期日；没有日期写待核，过期写过期。 */
+/* 名册资质只给一行：能开什么 · 证到哪天。持有证件不等于有效：只照录卡面到期日，没有日期写待核，过期写过期。 */
 function qualification(p){
-  if(!p.mom){
-    // 过渡：线上旧数据包还没有 mom 字段，按旧标签显示，等下一次数据刷新。
-    const types = el('div','type-row');
-    for(const type of p.types || []) if(SKILL_MOM[type]) types.append(chip(MOM_LABEL[SKILL_MOM[type]]));
-    return [types, ...(p.certificates || []).map(cert => el('div','qual', cert))];
-  }
-  const mom = p.mom;
-  const active = mom.state === 'valid' || mom.state === 'unknown';
-  const shown = new Set((p.types || []).map(type => SKILL_MOM[type]).filter(Boolean));
-  if(active) for(const type of mom.types || []) shown.add(type);
-  const types = el('div','type-row');
-  for(const type of ['平臂','动臂','码头塔吊','履带吊']) if(shown.has(type)) types.append(chip(MOM_LABEL[type]));
-  if(!types.childElementCount && active) types.append(chip('机型待核'));
+  const mom = p.mom || null;
+  const active = !mom || mom.state === 'valid' || mom.state === 'unknown';
+  const words = new Set((p.types || []).map(type => CRANE_WORD[type]).filter(Boolean));
+  if(mom && active) for(const type of mom.types || []) if(CRANE_WORD[type]) words.add(CRANE_WORD[type]);
   const line = el('div','qual');
+  const kinds = CRANE_ORDER.filter(word => words.has(word)).join('＋');
+  if(!mom){
+    // 过渡：线上旧数据包还没有 mom 字段，只显示能开的机型。
+    line.append(el('strong','', kinds || '机型待核'));
+    return [line];
+  }
+  if(mom.state === 'expired'){
+    if(kinds) line.append(el('strong','', kinds), ' · ');
+    line.append(el('span','bad','操作证已过期' + (mom.until ? '（' + fullDate(mom.until) + '）' : '')));
+    return [line];
+  }
+  if(mom.state === 'none'){
+    line.append(kinds ? el('strong','', kinds) : '', kinds ? ' · ' : '', '无操作证记录');
+    return [line];
+  }
+  line.append(el('strong','', kinds || '机型待核'), ' · ');
   if(mom.state === 'valid'){
     const left = daysUntil(mom.until);
-    line.append('MOM 操作证 · 卡面到期 ' + fullDate(mom.until));
+    line.append('证到 ' + fullDate(mom.until));
     if(left <= 0) line.append(' ', el('span','bad','今天到期'));
     else if(left <= 30) line.append(' ', el('span','warn', left + ' 天后到期'));
-  } else if(mom.state === 'unknown') line.append('MOM 操作证 · 到期日待核');
-  else if(mom.state === 'expired') line.append(el('span','bad','MOM 操作证已过期' + (mom.until ? '（' + fullDate(mom.until) + '）' : '')));
-  else line.append('暂无 MOM 操作证记录');
-  const out = [types, line];
-  if((p.bca || []).length) out.push(el('div','qual','BCA 课程：' + p.bca.join(' · ')));
-  return out;
+  } else line.append('到期日待核');
+  return [line];
 }
 function dateRanges(dates){
   const ranges = [];
